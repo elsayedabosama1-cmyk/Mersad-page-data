@@ -1,7 +1,12 @@
 {
  "errors": [],
- "generated_cairo": "2026-12-03 17:04",
- "generated_utc": "2026-12-03T15:05:07Z",
+ "generated_cairo": "2026-12-03 17:10",
+ "generated_utc": "2026-12-03T15:11:03Z",
+ "mode": "full",
+ "refresh_minutes": {
+  "followers_posts_comments": 5,
+  "insights": 60
+ },
  "schema_version": 1,
  "source": "Facebook Graph API v21.0 (page-public data)"
 }
