@@ -13,17 +13,17 @@ const dayhm = (ms: number) => { const d = new Date(ms + CAIRO); return `${num(d.
 type Node = { name: string; state: 'live' | 'off' | 'unk'; sector: string; x: number; y: number; sub?: string };
 const ytN = (((pg as any).yt || {}).videos || []).length;
 const nodes: Node[] = [
-    { name: 'مرصد', state: 'live', sector: 'الصفحات', x: 50, y: 6 },
-    { name: 'توقيت المحلة', state: 'live', sector: 'الصفحات', x: 70, y: 13 },
-    { name: 'By the way', state: 'live', sector: 'الصفحات', x: 84, y: 32 },
-    { name: 'النائب أحمد بلال البرلسي', state: 'live', sector: 'الصفحات', x: 87, y: 56 },
-    { name: 'حزب التجمع بالغربية', state: 'live', sector: 'الصفحات', x: 78, y: 79 },
-    { name: 'المحلة الكبرى وناسها', state: 'off', sector: 'الجروبات', x: 60, y: 92 },
-    { name: 'جروب حزب التجمع بالغربية', state: 'off', sector: 'الجروبات', x: 40, y: 92 },
-    { name: 'جروب مكتب النائب أحمد بلال البرلسي', state: 'off', sector: 'الجروبات', x: 22, y: 79 },
-    { name: 'تطبيق مرصد الإخباري', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 13, y: 56 },
-    { name: 'قناة يوتيوب مرصد الاقتصادية', state: ytN ? 'live' : 'unk', sector: 'المنتجات', sub: ytN ? num(ytN) + ' فيديو' : undefined, x: 16, y: 32 },
-    { name: 'منصة مرصد الإخبارية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 30, y: 13 },
+    { name: 'مرصد', state: 'live', sector: 'الصفحات', x: 50, y: 7 },
+    { name: 'توقيت المحلة', state: 'live', sector: 'الصفحات', x: 84, y: 20 },
+    { name: 'By the way', state: 'live', sector: 'الصفحات', x: 84, y: 40 },
+    { name: 'النائب أحمد بلال البرلسي', state: 'live', sector: 'الصفحات', x: 84, y: 60 },
+    { name: 'حزب التجمع بالغربية', state: 'live', sector: 'الصفحات', x: 84, y: 80 },
+    { name: 'المحلة الكبرى وناسها', state: 'off', sector: 'الجروبات', x: 82, y: 94 },
+    { name: 'جروب حزب التجمع بالغربية', state: 'off', sector: 'الجروبات', x: 50, y: 94 },
+    { name: 'جروب مكتب النائب أحمد بلال البرلسي', state: 'off', sector: 'الجروبات', x: 18, y: 94 },
+    { name: 'تطبيق مرصد الإخباري', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 16, y: 62 },
+    { name: 'قناة يوتيوب مرصد الاقتصادية', state: ytN ? 'live' : 'unk', sector: 'المنتجات', sub: ytN ? num(ytN) + ' فيديو' : undefined, x: 16, y: 40 },
+    { name: 'منصة مرصد الإخبارية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 16, y: 18 },
 ];
 const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
 
