@@ -7,14 +7,14 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 .mcc-en { font: 600 10px/1 Inter, sans-serif; letter-spacing: .14em; color: var(--mut); direction: ltr; text-align: right; }
 .mcc-badge { background: #24365e; border: 1px solid var(--gold); color: var(--gold); border-radius: 99px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 .mcc-snap, .mcc-src, .mcc-foot { color: var(--mut); font-size: 12px; margin: 8px 0; line-height: 1.6; }
-.mcc-hub { position: relative; height: 430px; margin: 14px 8px 40px; }
+.mcc-hub { position: relative; height: 600px; margin: 14px 8px 40px; }
 .mcc-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mcc-lines line { stroke-width: .6; vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
 .mcc-l-live { stroke: var(--gold); } .mcc-l-off { stroke: #3a4a70; stroke-dasharray: 4 4; } .mcc-l-unk { stroke: #3a4a70; stroke-dasharray: 2 4; }
 .mcc-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--gold); background: #0f2550; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 28px #d9a93a40; }
 .mcc-core b { font-size: 22px; color: var(--gold); } .mcc-core span { font-size: 11px; color: var(--mut); }
 .mcc-node { background: var(--card); border: 1px solid var(--ln); border-radius: 12px; padding: 6px 9px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-.mcc-hub .mcc-node { position: absolute; transform: translate(-50%, -50%); width: 104px; text-align: center; align-items: center; }
+.mcc-hub .mcc-node { position: absolute; transform: translate(-50%, -50%); width: 98px; padding: 5px 6px; text-align: center; align-items: center; }
 .mcc-node b { font-size: 13px; } .mcc-node span { font-size: 11px; color: var(--mut); }
 .mcc-n-live { border-color: var(--gold); } .mcc-n-live span { color: #7fe0a4; } .mcc-n-off { opacity: .75; } .mcc-n-off span { color: #f0b36a; }
 .mcc-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -36,7 +36,7 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 .mcc-un li { padding: 8px 0; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 2px; font-size: 13px; } .mcc-un span { color: var(--mut); font-size: 12px; }
 .mcc-mod { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mcc-mod li { border: 1px solid var(--ln); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; position: relative; } .mcc-mod em { font-style: normal; color: var(--gold); font-size: 11px; } .mcc-mod span { font-size: 11px; color: var(--mut); }
 .mcc-m-on { border-color: var(--gold) !important; } .mcc-m-later { opacity: .6; }
-@media (min-width: 760px) { .mcc { max-width: 900px; margin: 0 auto; } .mcc-tiles { grid-template-columns: repeat(3, 1fr); } .mcc-mod { grid-template-columns: repeat(3, 1fr); } .mcc-hub { height: 460px; } }
+@media (min-width: 760px) { .mcc { max-width: 900px; margin: 0 auto; } .mcc-tiles { grid-template-columns: repeat(3, 1fr); } .mcc-mod { grid-template-columns: repeat(3, 1fr); } .mcc-hub { height: 620px; } }
 .mcc-open { border-color: var(--gold); }
 
 .mcc-pg { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -102,3 +102,6 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 .mcc-light .mcc-kv em{color:#12203d}
 
 .mcc-m-part{border-color:#8a6f2a !important}
+
+.mcc-sec { font-size: 9px; color: var(--gold); opacity: .8; }
+.mcc-hub .mcc-node b { font-size: 12px; line-height: 1.25; }
