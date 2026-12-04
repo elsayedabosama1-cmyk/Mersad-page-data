@@ -19,7 +19,7 @@ const nodes: Node[] = [
     { name: 'صفحة النائب', state: 'live', note: 'بيانات حقيقية', x: 75, y: 80 },
     { name: 'صفحة الحزب', state: 'live', note: 'بيانات حقيقية', x: 50, y: 92 },
     { name: 'الجروبات', state: 'off', note: 'غير مربوطة', x: 25, y: 80 },
-    { name: 'مرصد الاقتصادية', state: ytN ? 'live' : 'unk', note: 'قناة يوتيوب', sub: ytN ? 'يوتيوب · ' + num(ytN) + ' فيديو' : undefined, x: 14, y: 50 },
+    { name: 'مرصد الاقتصادية', state: ytN ? 'live' : 'unk', note: 'قناة يوتيوب', sub: ytN ? num(ytN) + ' فيديو على القناة' : undefined, x: 14, y: 50 },
     { name: 'منصة مرصد الاقتصادية', state: 'live', note: 'بيانات حقيقية', sub: 'منصة خاصة', x: 25, y: 20 },
 ];
 const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
