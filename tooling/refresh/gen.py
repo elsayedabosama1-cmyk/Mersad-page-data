@@ -77,6 +77,30 @@ urgent24=sum(1 for x in items if x.get('cat')=='عاجل' and now-(x.get('at') o
 new['pub']={'site':site,'channels':channels,'drafts':drafts,'log':log[:40],'news':newslist,'cats':dict(cats),'urgent24':urgent24,'triage':triage_all,'posts':postrows}
 json.dump(new,open(P+'/pages.json','w'),ensure_ascii=False,indent=1)
 print('WROTE',new['generated_cairo'],'ch' if old.get('generated_cairo')!=new['generated_cairo'] else 'same')
+# ---- YouTube channel feed (public RSS, no key) ----
+import xml.etree.ElementTree as ET, re as _re
+YT_ID='UC_AaGEyOmpe8bmDF1iQDRkg'
+yt={'channel':'مرصد الاقتصادية','url':'https://www.youtube.com/@elsayedmohamed2110','platform':'https://files.instinct.com/ej2go3wjx6fy','videos':[],'ok':False}
+try:
+    rq=urllib.request.Request('https://www.youtube.com/feeds/videos.xml?channel_id='+YT_ID,headers={'User-Agent':'Mozilla/5.0'})
+    root=ET.fromstring(urllib.request.urlopen(rq,timeout=20).read())
+    ns={'a':'http://www.w3.org/2005/Atom','y':'http://www.youtube.com/xml/schemas/2015','m':'http://search.yahoo.com/mrss/'}
+    for e in root.findall('a:entry',ns):
+        vid=e.find('y:videoId',ns).text; t=e.find('a:title',ns).text or ''
+        pub=e.find('a:published',ns).text
+        at=int(datetime.datetime.fromisoformat(pub.replace('Z','+00:00')).timestamp()*1000)
+        st=e.find('m:group/m:community/m:statistics',ns)
+        v=int(st.get('views')) if st is not None and st.get('views') else None
+        if any(b in t for b in BAN): continue
+        yt['videos'].append({'id':vid,'t':t,'at':at,'v':v})
+    yt['ok']=True
+except Exception as ex: print('yt feed failed',ex)
+if yt['ok']:
+    new['yt']=yt
+    json.dump(new,open(P+'/pages.json','w'),ensure_ascii=False,indent=1)
+    json.dump({'channel':yt['channel'],'url':yt['url'],'videos':[{'id':x['id'],'t':x['t'],'at':x['at']} for x in yt['videos']]},open('/tmp/videos.json','w'),ensure_ascii=False,indent=1)
+    print('yt videos',len(yt['videos']))
+
 g=lambda n: json.load(urllib.request.urlopen(urllib.request.Request('https://elsayedabosama1-cmyk.github.io/mirsad/data/'+n+'?t=%d'%datetime.datetime.now().timestamp(),headers={'User-Agent':'x'})))
 fb=g('fb_pages.json'); ss=g('sources_status.json'); nowf=fb['updated']
 d={'fb_updated':nowf,'ss_at':ss['at'],'published':ss['published'],'queued':ss['queued'],'sources_total':len(ss['sources']),'sources_ok':sum(1 for s in ss['sources'] if s['ok']),'sources_bad':[],'new_total':0,'pages':{}}

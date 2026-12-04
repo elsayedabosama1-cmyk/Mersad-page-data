@@ -283,7 +283,7 @@ function Archive() {
 }
 
 
-const NAV: [string, string][] = [['الرئيسية', ''], ['النشر', 'لوحة النشر'], ['غرفة الأخبار', 'غرفة الأخبار'], ['الاستوديو', 'استوديو المحتوى'], ['الأرشيف', 'الأرشيف'], ['الجمهور', 'الجمهور والتفاعل'], ['المنشورات', 'تحليلات المنشورات'], ['الملفات', 'ملف كل صفحة'], ['التنبيهات', 'التنبيهات'], ['المهام', 'المهام'], ['الأمان', 'الأمان والصلاحيات'], ['التحليلات', 'تحليلات الصفحات']];
+const NAV: [string, string][] = [['الرئيسية', ''], ['النشر', 'لوحة النشر'], ['غرفة الأخبار', 'غرفة الأخبار'], ['يوتيوب', 'قناة يوتيوب'], ['الاستوديو', 'استوديو المحتوى'], ['الأرشيف', 'الأرشيف'], ['الجمهور', 'الجمهور والتفاعل'], ['المنشورات', 'تحليلات المنشورات'], ['الملفات', 'ملف كل صفحة'], ['التنبيهات', 'التنبيهات'], ['المهام', 'المهام'], ['الأمان', 'الأمان والصلاحيات'], ['التحليلات', 'تحليلات الصفحات']];
 
 function Nav({ light, onLight }: { light: boolean; onLight: () => void }) {
     const [q, setQ] = React.useState('');
@@ -312,6 +312,23 @@ function Nav({ light, onLight }: { light: boolean; onLight: () => void }) {
         <input className="mcc-in" placeholder="بحث شامل: خبر، منشور، تعليق، مسودة" value={q} onChange={(e) => setQ(e.target.value)} />
         {results.length > 0 && <div className="mcc-res">{results.map((r, i) => <button key={i} onClick={() => { go(r.h); setQ(''); }}><em>{r.k}</em>{r.t}</button>)}</div>}
     </div>;
+}
+
+function YouTube() {
+    const y = ((pg as any).yt || {}) as any;
+    const vs = (y.videos || []) as any[];
+    return <section className="mcc-card">
+        <h2>قناة يوتيوب</h2>
+        <p className="mcc-src">قناة «{y.channel || NA}» من خلاصة القناة العامة، لقطة {pdate(pg.generated_cairo)}. الأرقام كما تعرضها يوتيوب.</p>
+        <div className="mcc-tiles">
+            <div className="mcc-tile"><span>فيديوهات في الخلاصة</span><b>{num(vs.length)}</b><em>آخر ١٥ فيديو كحد أقصى</em></div>
+            <div className="mcc-tile"><span>آخر فيديو</span><b>{vs[0] ? dshort(vs[0].at) : NA}</b><em>بتوقيت القاهرة</em></div>
+            <div className="mcc-tile"><span>مشاهدات آخر فيديو</span><b>{vs[0] && vs[0].v != null ? num(vs[0].v) : NA}</b><em>من يوتيوب</em></div>
+        </div>
+        <ul className="mcc-feed mcc-log">{vs.map((v) => <li key={v.id}><span className="mcc-time">{dshort(v.at)}</span><div><a href={'https://www.youtube.com/watch?v=' + v.id} target="_blank" rel="noopener">{v.t}</a><small className="mcc-meta">{v.v != null ? num(v.v) + ' مشاهدة' : NA}</small></div></li>)}</ul>
+        {!vs.length && <p className="mcc-src">لا فيديوهات في الخلاصة بعد. {NA}</p>}
+        <p className="mcc-src"><a href={y.url} target="_blank" rel="noopener">فتح القناة</a> · <a href={y.platform} target="_blank" rel="noopener">منصة مرصد الاقتصادية (خاص)</a> · الفيديوهات تظهر تلقائيا في باب «فيديو» بالموقع بعد نشرها (قيد المراجعة).</p>
+    </section>;
 }
 
 function Security() {
@@ -490,6 +507,7 @@ export function App() {
         <Publishing />
 
         <Newsroom />
+        <YouTube />
 
         <Triage />
 
