@@ -382,6 +382,47 @@ function YouTube() {
     </section>;
 }
 
+const YG_PHASES: [string, string][] = [
+    ['١–٣٠ يوم: الانتظام', 'نشر الخانات اليومية كما في الخطة دون انقطاع، وتجربة صيغ مختلفة للعنوان والصورة المصغرة، وتسجيل كل فيديو في السجل.'],
+    ['٣١–٦٠ يوم: تثبيت الأفضل', 'مراجعة أفضل ٣ وأضعف ٣ فيديوهات، وتكرار الصيغ الأعلى مشاهدة، وإيقاف الصيغ الأضعف.'],
+    ['٦١–٩٠ يوم: الشرح الأسبوعي وShorts', 'فيديو شرح طويل كل أسبوع من بيانات حقيقية، مع ٢–٣ مقاطع Shorts عمودية من كل فيديو.'],
+];
+const YG_REVIEW = ['المشاهدات لكل فيديو', 'متوسط مدة المشاهدة', 'نسبة النقر على الصورة المصغرة', 'مشتركون جدد لكل فيديو', 'أفضل ٣ فيديوهات وأضعف ٣', 'قرار الشهر: ماذا نكرر وماذا نوقف'];
+const YG_PROD = ['رقم حقيقي جديد بمصدره ووقته', 'السكربت يذكر المصدر والوقت، ويوسم المحسوب «محسوب»', 'لا توصيات بيع أو شراء ولا توقعات', 'صوت واضح ولقطات من المنصة ببيانات موثقة', 'عنوان ووصف وصورة مصغرة جديدة', 'بعد النشر: تسجيله في السجل واستخراج ٢–٣ Shorts'];
+const YG_STD = [
+    ['العنوان', 'الرقم أو السؤال أولا، بالعربية البسيطة، بلا مبالغة أو وعود. ويختم باسم القناة'],
+    ['الوصف', 'سطر يلخص الفيديو، ثم الأرقام ومصادرها وأوقاتها، ثم رابط القناة. ويوضح ما هو «محسوب»'],
+    ['الوسوم', 'خمسة إلى ثمانية وسوم دقيقة: الذهب، الدولار والجنيه، الاقتصاد المصري، واسم القناة'],
+    ['الصورة المصغرة', 'نص كبير قصير بالأبيض والذهبي على الكحلي، رقم واحد واضح، نفس هوية القناة'],
+];
+function YTGrowth() {
+    const y = ((pg as any).yt || {}) as any;
+    const vs = (y.videos || []) as any[];
+    return <section className="mcc-card">
+        <h2>نمو قناة يوتيوب</h2>
+        <p className="mcc-src">خطة ٩٠ يوما وقواعد الجودة. الأرقام من خلاصة القناة العامة. أرقام الأداء العميقة تحتاج ربط YouTube Analytics ({NA} الآن).</p>
+        <h3>خطة ٩٠ يوما</h3>
+        <ul className="mcc-feed mcc-log">{YG_PHASES.map(([a, b]) => <li key={a}><span className="mcc-time">مرحلة</span><div><b>{a}</b>{b}</div></li>)}</ul>
+        <h3>مراجعة شهرية</h3>
+        <ul className="mcc-un">{YG_REVIEW.map((r) => <li key={r}>{r} <em>{NA}: يحتاج ربط YouTube Analytics</em></li>)}</ul>
+        <h3>سجل الفيديوهات</h3>
+        <ul className="mcc-feed mcc-log">{vs.map((v) => <li key={v.id}><span className="mcc-time">{dshort(v.at)}</span><div><a href={'https://www.youtube.com/watch?v=' + v.id} target="_blank" rel="noopener">{v.t}</a><small className="mcc-meta">الأرقام المستخدمة ومصدرها: {NA} في السجل الآلي، تُسجل عند النشر</small></div></li>)}</ul>
+        {!vs.length && <p className="mcc-src">{NA}</p>}
+        <h3>مخزون Shorts</h3>
+        <p className="mcc-src">٢–٣ مقاطع عمودية من كل فيديو. عدد المقاطع المنشورة حتى الآن: {NA} (لا قراءة لها).</p>
+        <h3>قائمة الإنتاج لكل فيديو</h3>
+        <ul className="mcc-un">{YG_PROD.map((r) => <li key={r}>{r}</li>)}</ul>
+        <h3>معايير العنوان والوصف والوسوم والصورة</h3>
+        {YG_STD.map(([a, b]) => <div className="mcc-kv" key={a}><span>{a}</span><em>{b}</em></div>)}
+        <h3>قاعدة</h3>
+        <p className="mcc-src"><b>لا رقم حقيقي جديد، لا فيديو.</b></p>
+        <h3>حالة تحقيق الدخل</h3>
+        <div className="mcc-kv"><span>المشتركون (بحسب صاحب القناة، غير مقروء من يوتيوب)</span><em>٣</em></div>
+        <div className="mcc-kv"><span>شروط برنامج الشركاء</span><em>١٬٠٠٠ مشترك + ٤٬٠٠٠ ساعة مشاهدة</em></div>
+        <div className="mcc-kv"><span>الدخل</span><em>{NA}: لا أرقام دخل</em></div>
+    </section>;
+}
+
 function Security() {
     const b = (pg as any).pub || {};
     const ok: [string, string][] = [
@@ -692,6 +733,7 @@ export function App() {
 
         <Newsroom />
         <YouTube />
+        <YTGrowth />
 
         <Triage />
 
