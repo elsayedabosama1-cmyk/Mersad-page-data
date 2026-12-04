@@ -490,8 +490,8 @@ export function App() {
             {nodes.map((n) => <div key={n.name} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><small className="mcc-sec">{n.sector}</small><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
         </section>
         <div className="mcc-sides">
-            <div className="mcc-node mcc-n-live"><b>الموقع الإخباري</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
-            <div className="mcc-node mcc-n-unk"><b>تطبيق مرصد</b><span>لا قياس بعد</span></div>
+            <div className="mcc-node mcc-n-live"><b>منصة مرصد الإخبارية – نسخة الويب</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
+            <div className="mcc-node mcc-n-unk"><b>تطبيق مرصد الإخباري</b><span>لا قياس بعد</span></div>
         </div>
 
         <section className="mcc-tiles">
