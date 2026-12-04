@@ -105,3 +105,5 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 
 .mcc-sec { font-size: 9px; color: var(--gold); opacity: .8; }
 .mcc-hub .mcc-node b { font-size: 12px; line-height: 1.25; }
+
+.mcc-heat { display: grid; gap: 3px; align-items: center; text-align: center; margin-top: 8px; } .mcc-heat small { font-size: 10px; color: var(--mut); } .mcc-heat i { font-style: normal; font-size: 11px; height: 26px; line-height: 26px; border: 1px solid var(--ln); border-radius: 5px; color: #111e31; font-weight: 700; }
