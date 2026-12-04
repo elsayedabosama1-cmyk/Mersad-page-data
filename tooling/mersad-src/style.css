@@ -107,3 +107,7 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 .mcc-hub .mcc-node b { font-size: 12px; line-height: 1.25; }
 
 .mcc-heat { display: grid; gap: 3px; align-items: center; text-align: center; margin-top: 8px; } .mcc-heat small { font-size: 10px; color: var(--mut); } .mcc-heat i { font-style: normal; font-size: 11px; height: 26px; line-height: 26px; border: 1px solid var(--ln); border-radius: 5px; color: #111e31; font-weight: 700; }
+
+.mcc-cmp { margin: 12px 0; } .mcc-cmp > b { font-size: 13px; }
+.mcc-bar { position: relative; height: 22px; background: #0f2550; border-radius: 6px; margin: 4px 0; overflow: hidden; } .mcc-bar i { position: absolute; inset: 0 auto 0 0; background: #8a6f2a; } .mcc-bar.g i { background: #2f7d5b; } .mcc-bar span { position: relative; font-size: 11px; line-height: 22px; padding: 0 8px; }
+.mcc-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; } .mcc-media a { display: block; text-decoration: none; color: var(--mut); } .mcc-media img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #0f2550; border: 1px solid var(--ln); } .mcc-media small { display: block; font-size: 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

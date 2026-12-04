@@ -43,12 +43,12 @@ const modules = [
     ['٢', 'المنصات والحسابات', 'المرحلة ١', 'part', 'جزئي: الصفحات الخمس ببيانات ميتا. الجروبات والتطبيق والأدوار غير متاحة'],
     ['٣', 'غرفة الأخبار', 'المرحلة ١', 'on', 'مبني: فرز ومراجعة. الموافقة على النشر تتم في إدارة الموقع لا هنا'],
     ['٤', 'النشر والجدولة', 'المرحلة ٢', 'part', 'جزئي: طابور وسجل وخريطة أوقات النشر. الجدولة الفعلية خارج اللوحة (لا خادم)'],
-    ['٥', 'التحليلات', 'المرحلة ٢', 'on', 'مبني للصفحات. ينقص: مشتركو يوتيوب ومدة المشاهدة، وتفاصيل الجمهور من ميتا'],
+    ['٥', 'التحليلات', 'المرحلة ٢', 'on', 'مبني للصفحات مع مقارنة بينها. ينقص: مشتركو يوتيوب ومدة المشاهدة، وتفاصيل الجمهور من ميتا'],
     ['٦', 'الجمهور والتفاعل', 'المرحلة ٢', 'part', 'جزئي: التعليقات المحفوظة. الرسائل الخاصة والرد من اللوحة غير متاحين'],
     ['٧', 'المهام والتنبيهات', 'المرحلة ٢', 'on', 'مبني من الإشارات الفعلية. المهام اليدوية في مركز قيادة الأنشطة'],
-    ['٨', 'استوديو التصميم والوسائط', 'المرحلة ٣', 'part', 'جزئي: مسودات في الجلسة فقط. لا مكتبة وسائط ولا تصميم'],
+    ['٨', 'استوديو التصميم والوسائط', 'المرحلة ٣', 'part', 'جزئي: مكتبة وسائط فعلية. المسودات في الجلسة فقط ولا تصميم'],
     ['٩', 'الأرشيف', 'المرحلة ٢', 'on', 'مبني للأخبار. أرشيف الصور والفيديو غير متاح (لا تخزين)'],
-    ['١٠', 'بلاغات المحلة', 'المرحلة ٣', 'later', 'غير مبني: مجرد خانة. لا مصدر لاستقبال البلاغات'],
+    ['١٠', 'بلاغات المحلة', 'المرحلة ٣', 'part', 'جزئي: تعليقات الجمهور وأخبار المحلة. لا قناة استقبال بلاغات بعد'],
     ['١١', 'الأمان والصلاحيات', 'المرحلة ٢', 'part', 'جزئي: المطبق فعلا معروض. المصادقة المتعددة والأدوار والجلسات غير متاحة'],
 ];
 
@@ -537,6 +537,53 @@ function Entities() {
     </section>;
 }
 
+function Compare() {
+    const rows = pg.pages.map((p: any) => ({ n: p.name.length > 22 ? p.name.slice(0, 20) + '…' : p.name, f: p.followers, g: p.follows28, e: p.eng28, v: p.views28, p: p.posts14, u: p.profile.follow_up }));
+    const mxF = Math.max(1, ...rows.map((r) => r.f)), mxG = Math.max(1, ...rows.map((r) => r.g));
+    return <section className="mcc-card">
+        <h2>مقارنة الصفحات الخمس</h2>
+        <p className="mcc-src">من ميتا Graph، لقطة {pdate(pg.generated_cairo)}. النمو = متابعون جدد ٢٨ يوم ÷ المتابعين.</p>
+        {rows.map((r) => <div key={r.n} className="mcc-cmp">
+            <b>{r.n}</b>
+            <div className="mcc-bar"><i style={{ width: `${(r.f / mxF) * 100}%` }} /><span>متابعون {num(r.f)}</span></div>
+            <div className="mcc-bar g"><i style={{ width: `${(r.g / mxG) * 100}%` }} /><span>جدد ٢٨ يوم {num(r.g)} ({r.f ? num(Math.round((r.g / r.f) * 1000) / 10) + '٪' : NA})</span></div>
+            <small className="mcc-meta">تفاعل {num(r.e)} · مشاهدات {num(r.v)} · بوستات ١٤ يوم {num(r.p)} · تعليقات بلا رد {num(r.u)}</small>
+        </div>)}
+    </section>;
+}
+
+function MediaLib() {
+    const m = ((pg as any).media || []) as any[];
+    const y = ((((pg as any).yt || {}).videos || []) as any[]);
+    return <section className="mcc-card">
+        <h2>مكتبة الوسائط</h2>
+        <p className="mcc-src">الملفات الفعلية المحفوظة في مستودع الموقع ({num(m.length)} صورة: شعارات وأغلفة) والصور المصغرة لفيديوهات القناة. لا رفع من هنا: الرفع الدائم يحتاج تخزينا خارج هذه اللوحة.</p>
+        <div className="mcc-media">
+            {y.slice(0, 6).map((v) => <a key={v.id} href={'https://www.youtube.com/watch?v=' + v.id} target="_blank" rel="noopener"><img loading="lazy" src={'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'} alt="" /><small>{v.t.slice(0, 30)}</small></a>)}
+            {m.map((x) => <a key={x.n} href={x.u} target="_blank" rel="noopener"><img loading="lazy" src={x.u} alt="" /><small dir="ltr">{x.n.slice(0, 26)}</small></a>)}
+        </div>
+        {!m.length && !y.length && <p className="mcc-src">{NA}</p>}
+    </section>;
+}
+
+function MahallaDesk() {
+    const p: any = pg.pages.find((x) => x.key === 'mahalla');
+    const b: any = (pg as any).pub || {};
+    const news = ((b.news || []) as any[]).filter((n) => (n.t || '').includes('المحلة')).slice(0, 8);
+    const tri: any = ((b.triage || []) as any[]).find((x) => x.k === 'mahalla');
+    const cm = ((tri && tri.c) || []) as any[];
+    return <section className="mcc-card">
+        <h2>بلاغات المحلة</h2>
+        <p className="mcc-src">لا توجد قناة استقبال بلاغات مستقلة بعد ({NA}). المتاح فعلا هو ما يكتبه الناس على صفحة «بتوقيت المحلة» وأخبار المحلة في الموقع.</p>
+        {p && <div className="mcc-kv"><span>تعليقات الجمهور على الصفحة بلا رد</span><em>{num(p.profile.follow_up)}</em></div>}
+        {p && <div className="mcc-kv"><span>متابعو الصفحة</span><em>{num(p.followers)}</em></div>}
+        <h3>أحدث تعليقات الجمهور</h3>
+        {cm.length ? <ul className="mcc-feed mcc-log">{cm.slice(0, 8).map((c, i) => <li key={i}><span className="mcc-time">{pdate(c.t)}</span><div>{c.m || NA}</div></li>)}</ul> : <p className="mcc-src">{NA}</p>}
+        <h3>أخبار المحلة في الموقع</h3>
+        {news.length ? <ul className="mcc-feed mcc-log">{news.map((n, i) => <li key={i}><span className="mcc-time">{dshort(n.a)}</span><div>{n.t}</div></li>)}</ul> : <p className="mcc-src">{NA}</p>}
+    </section>;
+}
+
 function Alerts() {
     const b = (pg as any).pub || {};
     const now = Date.now();
@@ -623,6 +670,9 @@ export function App() {
         </section>
 
         <Entities />
+        <Compare />
+        <MahallaDesk />
+        <MediaLib />
 
         <section className="mcc-card">
             <h2>حالة دورة المزامنة</h2>
