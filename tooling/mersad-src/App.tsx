@@ -417,8 +417,11 @@ function YTGrowth() {
         <h3>قاعدة</h3>
         <p className="mcc-src"><b>لا رقم حقيقي جديد، لا فيديو.</b></p>
         <h3>حالة تحقيق الدخل</h3>
-        <div className="mcc-kv"><span>المشتركون (بحسب صاحب القناة، غير مقروء من يوتيوب)</span><em>٣</em></div>
-        <div className="mcc-kv"><span>شروط برنامج الشركاء</span><em>١٬٠٠٠ مشترك + ٤٬٠٠٠ ساعة مشاهدة</em></div>
+        <div className="mcc-kv"><span>المشتركون (من YouTube Studio، بحسب صاحب القناة)</span><em>٤</em></div>
+        <div className="mcc-kv"><span>المشاهدات آخر ٢٨ يوماً</span><em>٢٠٣</em></div>
+        <div className="mcc-kv"><span>عدد الفيديوهات</span><em>٢</em></div>
+        <div className="mcc-kv"><span>الشريحة الأولى (دعم المعجبين)</span><em>٥٠٠ مشترك + ٣ رفعات خلال ٩٠ يوماً + ٣٬٠٠٠ ساعة مشاهدة، أو ٣ ملايين مشاهدة Shorts</em></div>
+        <div className="mcc-kv"><span>الشريحة الثانية (الإعلانات)</span><em>١٬٠٠٠ مشترك + ٤٬٠٠٠ ساعة مشاهدة، أو ١٠ ملايين مشاهدة Shorts</em></div>
         <div className="mcc-kv"><span>الدخل</span><em>{NA}: لا أرقام دخل</em></div>
     </section>;
 }
