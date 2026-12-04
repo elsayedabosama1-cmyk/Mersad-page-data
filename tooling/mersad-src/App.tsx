@@ -314,6 +314,21 @@ function Nav({ light, onLight }: { light: boolean; onLight: () => void }) {
     </div>;
 }
 
+const YT_SLOTS: [string, string, string, string][] = [
+    ['٩:٠٠ ص', 'صباح الاقتصاد (يوميا)', 'الذهب عالميا وسعر الدولار مقابل الجنيه، وحساب الذهب بالجنيه مع وسمه «محسوب»', 'حي: سعر الذهب وأسعار الصرف'],
+    ['١:٠٠ م', 'مراجعة الدولار والجنيه (يوميا)', 'مقارنة ٣ مصادر مستقلة لسعر الصرف والفروق بينها', 'حي: ٣ مصادر صرف'],
+    ['٥:٠٠ م', 'موضوع اليوم (يتغير بحسب اليوم)', 'سبت: البترول · أحد: المعادن · اثنين: الزراعة والقمح · ثلاثاء: بيتكوين · أربعاء: شرح مبسط · خميس: ملخص الأسواق · جمعة: لا شيء', 'شهري (FRED) أو حي، ويوسم «متوسط شهري» مع الشهر'],
+    ['٩:٠٠ م', 'ختام اليوم (يوميا)', 'الذهب والدولار في الإغلاق، مع الفرق عن صباح اليوم', 'حي: مقارنة بلقطة الصباح'],
+    ['٨:٠٠ م جمعة', 'حصاد الأسبوع (أسبوعيا)', 'أبرز حركة للذهب والدولار خلال الأسبوع، فيديو أطول', 'حي، من لقطات الأسبوع'],
+];
+const YT_RULES = [
+    'لا نشر كل ساعة: الأرقام الحية الوحيدة هي الذهب والصرف وبيتكوين، والبقية شهرية، وتكرار فيديوهات متشابهة قد تعتبره يوتيوب سبام',
+    'لا فيديو بلا رقم حقيقي جديد: لو لم يتغير الرقم ولم يصدر بيان شهري جديد يُلغى الموضوع أو يتحول إلى شرح مبسط',
+    'كل رقم بمصدره ووقته؛ المحسوب يوسم «محسوب» وليس سعر الصاغة؛ ما لا مصدر له «غير متاح»',
+    'لا توصيات شراء أو بيع ولا توقعات',
+    'عنوان ووصف وصورة مصغرة مختلفة لكل فيديو',
+];
+
 function YouTube() {
     const y = ((pg as any).yt || {}) as any;
     const vs = (y.videos || []) as any[];
@@ -325,6 +340,12 @@ function YouTube() {
             <div className="mcc-tile"><span>آخر فيديو</span><b>{vs[0] ? dshort(vs[0].at) : NA}</b><em>بتوقيت القاهرة</em></div>
             <div className="mcc-tile"><span>مشاهدات آخر فيديو</span><b>{vs[0] && vs[0].v != null ? num(vs[0].v) : NA}</b><em>من يوتيوب</em></div>
         </div>
+        <h3>خطة النشر (بتوقيت القاهرة)</h3>
+        <p className="mcc-src">٤ فيديوهات يوميا + حصاد أسبوعي. الجدول مبني على ما يتوفر له رقم حقيقي في منصة مرصد الاقتصادية.</p>
+        <ul className="mcc-feed mcc-log">{YT_SLOTS.map(([t, n, d, src]) => <li key={t}><span className="mcc-time">{t}</span><div><b>{n}</b>{d}<small className="mcc-meta">{src}</small></div></li>)}</ul>
+        <h3>قواعد الخطة</h3>
+        <ul className="mcc-feed mcc-log">{YT_RULES.map((r, i) => <li key={i}><span className="mcc-time">{num(i + 1)}</span><div>{r}</div></li>)}</ul>
+        <h3>آخر ما نُشر</h3>
         <ul className="mcc-feed mcc-log">{vs.map((v) => <li key={v.id}><span className="mcc-time">{dshort(v.at)}</span><div><a href={'https://www.youtube.com/watch?v=' + v.id} target="_blank" rel="noopener">{v.t}</a><small className="mcc-meta">{v.v != null ? num(v.v) + ' مشاهدة' : NA}</small></div></li>)}</ul>
         {!vs.length && <p className="mcc-src">لا فيديوهات في الخلاصة بعد. {NA}</p>}
         <p className="mcc-src"><a href={y.url} target="_blank" rel="noopener">فتح القناة</a> · <a href={y.platform} target="_blank" rel="noopener">منصة مرصد الاقتصادية (خاص)</a> · الفيديوهات تظهر تلقائيا في باب «فيديو» بالموقع بعد نشرها (قيد المراجعة).</p>
