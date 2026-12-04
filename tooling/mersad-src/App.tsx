@@ -10,21 +10,24 @@ const hm = (ms: number) => { const d = new Date(ms + CAIRO); return num(`${Strin
 const dayhm = (ms: number) => { const d = new Date(ms + CAIRO); return `${num(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${hm(ms)}`; };
 
 
-type Node = { name: string; state: 'live' | 'off' | 'unk'; note: string; x: number; y: number };
+type Node = { name: string; state: 'live' | 'off' | 'unk'; note: string; x: number; y: number; sub?: string };
+const ytN = (((pg as any).yt || {}).videos || []).length;
 const nodes: Node[] = [
-    { name: 'صفحة مرصد', state: 'live', note: 'بيانات حقيقية', x: 50, y: 6 },
-    { name: 'By the Way', state: 'live', note: 'بيانات حقيقية', x: 86, y: 28 },
-    { name: 'بتوقيت المحلة', state: 'live', note: 'بيانات حقيقية', x: 86, y: 72 },
-    { name: 'صفحة النائب', state: 'live', note: 'بيانات حقيقية', x: 50, y: 94 },
-    { name: 'صفحة الحزب', state: 'live', note: 'بيانات حقيقية', x: 14, y: 72 },
-    { name: 'الجروبات', state: 'off', note: 'غير مربوطة', x: 14, y: 28 },
+    { name: 'صفحة مرصد', state: 'live', note: 'بيانات حقيقية', x: 50, y: 8 },
+    { name: 'By the Way', state: 'live', note: 'بيانات حقيقية', x: 75, y: 20 },
+    { name: 'بتوقيت المحلة', state: 'live', note: 'بيانات حقيقية', x: 86, y: 50 },
+    { name: 'صفحة النائب', state: 'live', note: 'بيانات حقيقية', x: 75, y: 80 },
+    { name: 'صفحة الحزب', state: 'live', note: 'بيانات حقيقية', x: 50, y: 92 },
+    { name: 'الجروبات', state: 'off', note: 'غير مربوطة', x: 25, y: 80 },
+    { name: 'مرصد الاقتصادية', state: ytN ? 'live' : 'unk', note: 'قناة يوتيوب', sub: ytN ? 'يوتيوب · ' + num(ytN) + ' فيديو' : undefined, x: 14, y: 50 },
+    { name: 'منصة مرصد الاقتصادية', state: 'live', note: 'بيانات حقيقية', sub: 'منصة خاصة', x: 25, y: 20 },
 ];
 const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
 
 const sumP = (f: (x: (typeof pg.pages)[number]) => number) => pg.pages.reduce((a, x) => a + f(x), 0);
 const tiles = [
-    { k: 'المنصات', v: num(8), s: 'مسجلة في المنظومة' },
-    { k: 'بيانات حقيقية', v: num(6), s: '٥ صفحات والموقع' },
+    { k: 'المنصات', v: num(10), s: 'مسجلة في المنظومة' },
+    { k: 'بيانات حقيقية', v: num(7), s: '٥ صفحات والموقع والقناة' },
     { k: 'متابعو الصفحات', v: num(sumP((x) => x.followers)), s: 'مجموع ٥ صفحات' },
     { k: 'تفاعل ٢٨ يوم', v: num(sumP((x) => x.eng28)), s: 'مجموع ٥ صفحات' },
     { k: 'مشاهدات ٢٨ يوم', v: num(sumP((x) => x.views28)), s: 'مجموع ٥ صفحات' },
@@ -481,7 +484,7 @@ export function App() {
                 {nodes.map((n) => <line key={n.name} x1="50" y1="50" x2={n.x} y2={n.y} className={`mcc-l-${n.state}`} />)}
             </svg>
             <div className="mcc-core"><b>مرصد</b><span>المركز</span></div>
-            {nodes.map((n) => <div key={n.name} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><b>{n.name}</b><span>{stLabel[n.state]}</span></div>)}
+            {nodes.map((n) => <div key={n.name} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
         </section>
         <div className="mcc-sides">
             <div className="mcc-node mcc-n-live"><b>الموقع الإخباري</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
