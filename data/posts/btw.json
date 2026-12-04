@@ -3,6 +3,17 @@
  "posts": [
   {
    "comments": 0,
+   "created_cairo": "2026-12-05 01:27",
+   "created_utc": "2026-12-04T23:27:12+0000",
+   "id": "111570231877045_1134157339617134",
+   "message": "",
+   "permalink": "https://www.facebook.com/reel/1152207814068014/",
+   "reactions": 0,
+   "shares": 0,
+   "type": "added_video"
+  },
+  {
+   "comments": 0,
    "created_cairo": "2026-12-04 21:00",
    "created_utc": "2026-12-04T19:00:38+0000",
    "id": "111570231877045_1133973289635539",
@@ -603,7 +614,7 @@
    "message": "اسعد الله صباحكم بكل خير اتمنى لكم يوما سعيدا \n#By_ the _way",
    "permalink": "https://www.facebook.com/reel/1018243590613378/",
    "reactions": 1256,
-   "shares": 544,
+   "shares": 542,
    "type": "added_video"
   }
  ],
