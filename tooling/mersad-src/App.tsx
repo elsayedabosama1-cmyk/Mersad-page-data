@@ -433,6 +433,48 @@ function Profiles({ fixed }: { fixed?: string }) {
 
 const pms = (t: string) => Date.parse(`${t.replace(' ', 'T')}:00+02:00`);
 
+function signals(id: string): { tasks: string[]; alerts: string[]; ok: boolean } {
+    const now = pms(pg.generated_cairo);
+    const hrs = (t: number) => Math.floor((now - t) / 3600000);
+    const tasks: string[] = [], alerts: string[] = [];
+    const p: any = pg.pages.find((x) => x.key === id);
+    const b: any = (pg as any).pub || {};
+    if (p) {
+        const f = p.profile;
+        if (f.follow_up > 0) tasks.push('الرد على ' + num(f.follow_up) + ' تعليق محفوظ بلا رد');
+        const last = f.activity && f.activity[0] ? pms(f.activity[0].t) : 0;
+        if (last && hrs(last) >= 24) alerts.push('لا نشر منذ ' + num(hrs(last)) + ' ساعة');
+        const vs: number[] = f.views_series || [];
+        const a = vs.slice(-7).reduce((x, y) => x + y, 0), c = vs.slice(-14, -7).reduce((x, y) => x + y, 0);
+        if (c > 0 && a < c * 0.5) alerts.push('مشاهدات آخر ٧ أيام ' + num(a) + ' مقابل ' + num(c) + ' قبلها: هبوط أكثر من النصف');
+        if (c > 0 && a > c * 1.5) alerts.push('فرصة: مشاهدات آخر ٧ أيام ' + num(a) + ' مقابل ' + num(c) + ' قبلها: ارتفاع');
+        if (c === 0 && a > 0) alerts.push('فرصة: مشاهدات آخر ٧ أيام ' + num(a) + ' ولم تكن هناك مشاهدات في الأسبوع قبلها');
+        return { tasks, alerts, ok: true };
+    }
+    if (id === 'yt') {
+        const vs = (((pg as any).yt || {}).videos || []) as any[];
+        if (vs[0]) { const h = hrs(vs[0].at); if (h >= 12) alerts.push('آخر فيديو منذ ' + num(h) + ' ساعة، والخطة ٤ فيديوهات يوميا'); }
+        else alerts.push('لا فيديوهات في الخلاصة');
+        return { tasks, alerts, ok: true };
+    }
+    if (id === 'web') {
+        const st = b.site || {};
+        if (st.drafts > 0) tasks.push('مراجعة ' + num(st.drafts) + ' مسودة');
+        if (data.sources_total > data.sources_ok) alerts.push(num(data.sources_total - data.sources_ok) + ' مصدر أخبار لا يعمل من ' + num(data.sources_total));
+        if (b.urgent24 > 0) alerts.push(num(b.urgent24) + ' خبر عاجل خلال ٢٤ ساعة');
+        return { tasks, alerts, ok: true };
+    }
+    return { tasks, alerts, ok: false };
+}
+function Signals({ id }: { id: string }) {
+    const r = signals(id);
+    if (!r.ok) return <><h3>المهام والتنبيهات</h3><div className="mcc-kv"><span>المهام والتنبيهات</span><em>{NA}</em></div></>;
+    return <><h3>المهام والتنبيهات (من البيانات الفعلية)</h3>
+        {r.tasks.length ? <ul className="mcc-feed mcc-log">{r.tasks.map((t) => <li key={t}><span className="mcc-time">مهمة</span><div>{t}</div></li>)}</ul> : <div className="mcc-kv"><span>مهام مفتوحة</span><em>لا شيء الآن</em></div>}
+        {r.alerts.length ? <ul className="mcc-feed mcc-log">{r.alerts.map((t) => <li key={t}><span className="mcc-time">تنبيه</span><div>{t}</div></li>)}</ul> : <div className="mcc-kv"><span>تنبيهات وفرص</span><em>لا شيء الآن</em></div>}
+    </>;
+}
+
 function Entities() {
     const [id, setId] = React.useState('mirsad');
     React.useEffect(() => { const h = (e: any) => setId(e.detail); window.addEventListener('ent', h); return () => window.removeEventListener('ent', h); }, []);
@@ -452,7 +494,7 @@ function Entities() {
         <p className="mcc-src">اختر كيانا، أو اضغط عليه في الخريطة. كل كيان بلوحته: الأداء، المحتوى، الوصول، المهام، التنبيهات، العلاقات.</p>
         <div className="mcc-tabs" role="tablist">{nodes.map((x) => <button key={x.id} role="tab" aria-selected={x.id === id} className={x.id === id ? 'on' : ''} onClick={() => setId(x.id)}>{x.name.length > 16 ? x.name.slice(0, 14) + '…' : x.name}</button>)}</div>
         <div className="mcc-pf-head"><b>{n.name}</b><span className="mcc-src">{n.sector}، {n.sub || stLabel[n.state]}</span></div>
-        {isPage ? <Profiles fixed={id} /> : <>
+        {isPage ? <><Signals id={id} /><Profiles fixed={id} /></> : <>
             <h3>الأداء</h3>
             {id === 'yt' && <>{kv('فيديوهات في الخلاصة', num(vs.length))}{kv('آخر فيديو', vs[0] ? dshort(vs[0].at) : NA)}{kv('المشتركون ومدة المشاهدة', NA)}</>}
             {id === 'web' && <>{kv('أخبار منشورة', num(st.published ?? 0))}{kv('آخر ٢٤ ساعة', num(st.h24 ?? 0))}{kv('آخر ٧ أيام', num(st.d7 ?? 0))}{kv('مصادر تعمل', num(data.sources_ok) + ' من ' + num(data.sources_total))}{kv('الزوار والجلسات', NA)}</>}
@@ -464,10 +506,7 @@ function Entities() {
             {(id === 'app' || id.startsWith('g')) && kv('المحتوى والنشر', NA)}
             <h3>الوصول والتفاعل والنمو</h3>
             {id === 'yt' ? kv('المشاهدات والتفاعل', NA) : kv('الوصول والتفاعل والنمو', NA)}
-            <h3>المهام والمشروعات المفتوحة</h3>
-            {kv('المهام', NA)}
-            <h3>التنبيهات والفرص</h3>
-            {kv('التنبيهات', NA)}
+            <Signals id={id} />
             <h3>العلاقات والتكامل</h3>
             <p className="mcc-src">{rel[id] || 'مرتبط بالصفحات المناظرة. غير مربوط بقراءة بيانات.'}</p>
             {id === 'yt' && <p className="mcc-src"><a href={y.url} target="_blank" rel="noopener">فتح القناة</a></p>}
