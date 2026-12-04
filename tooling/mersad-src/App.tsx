@@ -1,0 +1,549 @@
+import React from 'react';
+import data from './data.json';
+import pg from './pages.json';
+
+const CAIRO = 2 * 3600 * 1000;
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const num = (n: number | string) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬').replace(/\d/g, (d) => AR[+d]);
+const hm = (ms: number) => { const d = new Date(ms + CAIRO); return num(`${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`); };
+const dayhm = (ms: number) => { const d = new Date(ms + CAIRO); return `${num(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${hm(ms)}`; };
+
+
+type Node = { name: string; state: 'live' | 'off' | 'unk'; note: string; x: number; y: number };
+const nodes: Node[] = [
+    { name: 'صفحة مرصد', state: 'live', note: 'بيانات حقيقية', x: 50, y: 6 },
+    { name: 'By the Way', state: 'live', note: 'بيانات حقيقية', x: 86, y: 28 },
+    { name: 'بتوقيت المحلة', state: 'live', note: 'بيانات حقيقية', x: 86, y: 72 },
+    { name: 'صفحة النائب', state: 'live', note: 'بيانات حقيقية', x: 50, y: 94 },
+    { name: 'صفحة الحزب', state: 'live', note: 'بيانات حقيقية', x: 14, y: 72 },
+    { name: 'الجروبات', state: 'off', note: 'غير مربوطة', x: 14, y: 28 },
+];
+const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
+
+const sumP = (f: (x: (typeof pg.pages)[number]) => number) => pg.pages.reduce((a, x) => a + f(x), 0);
+const tiles = [
+    { k: 'المنصات', v: num(8), s: 'مسجلة في المنظومة' },
+    { k: 'بيانات حقيقية', v: num(6), s: '٥ صفحات والموقع' },
+    { k: 'متابعو الصفحات', v: num(sumP((x) => x.followers)), s: 'مجموع ٥ صفحات' },
+    { k: 'تفاعل ٢٨ يوم', v: num(sumP((x) => x.eng28)), s: 'مجموع ٥ صفحات' },
+    { k: 'مشاهدات ٢٨ يوم', v: num(sumP((x) => x.views28)), s: 'مجموع ٥ صفحات' },
+    { k: 'أخبار الموقع', v: num(data.published), s: `في الانتظار ${num(data.queued)}` },
+];
+
+const modules = [
+    ['١', 'مركز القيادة', 'المرحلة ١', 'on'],
+    ['٢', 'المنصات والحسابات', 'المرحلة ١', 'on'],
+    ['٣', 'غرفة الأخبار', 'المرحلة ١', 'on'],
+    ['٤', 'النشر والجدولة', 'المرحلة ٢', 'on'],
+    ['٥', 'التحليلات', 'المرحلة ٢', 'on'],
+    ['٦', 'الجمهور والتفاعل', 'المرحلة ٢', 'on'],
+    ['٧', 'المهام والتنبيهات', 'المرحلة ٢', 'on'],
+    ['٨', 'استوديو التصميم والوسائط', 'المرحلة ٣', 'part'],
+    ['٩', 'الأرشيف', 'المرحلة ٢', 'on'],
+    ['١٠', 'بلاغات المحلة', 'المرحلة ٣', 'later'],
+    ['١١', 'الأمان والصلاحيات', 'المرحلة ٢', 'on'],
+];
+
+const unavailable = [
+    ['الجروبات', 'لا توجد قراءة للجروبات بعد'],
+    ['تطبيق مرصد', 'لا يوجد قياس للنشاط داخله حاليا'],
+    ['زيارات الموقع', 'لا يوجد مصدر قياس مفعّل'],
+    ['قيد المراجعة', 'لا يوجد سجل مراجعة مخزّن'],
+    ['جدولة فيسبوك', 'لا قراءة للجدولة في واجهة ميتا المتاحة'],
+    ['أعضاء الجروبات وأفضل أوقات النشر المؤكدة', 'العينة صغيرة، وتتأكد بعد أسبوعين من التجميع'],
+];
+
+function Ring() {
+    const total = data.published + data.queued || 1;
+    const pub = (data.published / total) * 100;
+    return <div className="mcc-ring" style={{ background: `conic-gradient(#d9a93a 0 ${pub}%, #26385f ${pub}% 100%)` }}><div><b>{num(data.published)}</b><span>آخر دورة</span></div></div>;
+}
+
+
+const NA = 'غير متاح';
+const pdate = (t: string) => `${num(+t.slice(8, 10))} ${MONTHS[+t.slice(5, 7) - 1]} ${num(t.slice(11))}`;
+const TYPE_AR: Record<string, string> = { added_video: 'فيديو', added_photos: 'صور', link: 'رابط', status: 'نص', album: 'ألبوم', shared_story: 'مشاركة', mobile_status_update: 'نص' };
+
+function Spark({ v, color }: { v: number[]; color: string }) {
+    if (!v.length) return <span className="mcc-src">{NA}</span>;
+    const mx = Math.max(...v, 1);
+    return <svg viewBox="0 0 100 28" className="mcc-spark" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke={color} strokeWidth="1.6" points={v.map((y, i) => `${(i / Math.max(v.length - 1, 1)) * 100},${27 - (y / mx) * 25}`).join(' ')} /></svg>;
+}
+
+
+const csvText = (rows: (string | number)[][]) => '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+
+function Export({ name, rows, label }: { name: string; rows: (string | number)[][]; label: string }) {
+    const [open, setOpen] = React.useState(false);
+    const text = csvText(rows);
+    return <div className="mcc-exp">
+        <a className="mcc-btn" download={name} href={'data:text/csv;charset=utf-8,' + encodeURIComponent(text)}>{label}</a>
+        <button className="mcc-btn mcc-ghost" onClick={() => setOpen(!open)}>{open ? 'إخفاء النص' : 'إظهار CSV'}</button>
+        {open && <textarea readOnly className="mcc-ta" rows={6} value={text} onFocus={(e) => e.currentTarget.select()} />}
+    </div>;
+}
+
+const KIND_AR: Record<string, string> = { all: 'الكل', site: 'الموقع', fb: 'فيسبوك', admin: 'إدارة' };
+const dshort = (ms: number) => { const d = new Date(ms + CAIRO); return `${num(d.getUTCDate())}/${num(d.getUTCMonth() + 1)} ${hm(ms)}`; };
+const cdt = (ms: number) => { const d = new Date(ms + CAIRO); return `${d.toISOString().slice(0, 10)} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+
+function Publishing() {
+    const b = (pg as any).pub;
+    const [f, setF] = React.useState('all');
+    if (!b) return null;
+    const s = b.site || {};
+    const log = (b.log as any[]).filter((e) => f === 'all' || e.kind === f);
+    const chRows: (string | number)[][] = [['القناة', 'النوع', 'آخر نشر', '٢٤ ساعة', '٧ أيام'], ...(b.channels as any[]).map((c) => [c.name, c.type, c.last ? cdt(c.last) : NA, c.h24, c.d7])];
+    return <>
+        <section className="mcc-card">
+            <h2>لوحة النشر</h2>
+            <p className="mcc-src">المصدر: سجل الموقع وواجهة ميتا Graph، لقطة {pdate(pg.generated_cairo)}.</p>
+            <div className="mcc-tiles">
+                <div className="mcc-tile"><span>منشور على الموقع</span><b>{num(s.published ?? 0)}</b><em>منها {num(s.admin ?? 0)} بإشراف بشري</em></div>
+                <div className="mcc-tile"><span>مسودات</span><b>{num(s.drafts ?? 0)}</b><em>لم تُنشر بعد</em></div>
+                <div className="mcc-tile"><span>مجدول</span><b>{num(s.scheduled ?? 0)}</b><em>لا جدولة مفعّلة على الموقع</em></div>
+                <div className="mcc-tile"><span>نُشر آخر ٢٤ ساعة</span><b>{num(s.h24 ?? 0)}</b><em>الموقع فقط</em></div>
+            </div>
+            <div className="mcc-tbl">
+                <div className="mcc-tr mcc-tr4 mcc-th"><span>القناة</span><span>آخر نشر</span><span>٢٤ ساعة</span><span>٧ أيام</span></div>
+                {(b.channels as any[]).map((c) => <div key={c.key} className="mcc-tr mcc-tr4"><span>{c.name}<em className="mcc-ch">{c.type}</em></span><span>{c.last ? dshort(c.last) : NA}</span><span>{num(c.h24)}</span><span>{num(c.d7)}</span></div>)}
+            </div>
+            <p className="mcc-src">عدّاد فيسبوك من آخر ٢٠ منشورا لكل صفحة. عدّاد الموقع من سجل الأخبار.</p>
+            <Export name="mersad-channels.csv" label="تنزيل القنوات CSV" rows={chRows} />
+        </section>
+
+        <section className="mcc-card">
+            <h2>قائمة الانتظار</h2>
+            {(b.drafts as any[]).length ? <ul className="mcc-feed mcc-log">{(b.drafts as any[]).map((d, i) => <li key={i}><span className="mcc-time">{dayhm(d.at)}</span><div><b>مسودة · {d.by === 'admin' ? 'بشرية' : 'آلية'}</b>{d.t}</div></li>)}</ul> : <p className="mcc-src">لا مسودات محفوظة.</p>}
+            <div className="mcc-kv"><span>منشورات مجدولة على الموقع</span><em>{num(s.scheduled ?? 0)}</em></div>
+            <div className="mcc-kv"><span>منشورات مجدولة على فيسبوك</span><em>{NA}</em></div>
+            <div className="mcc-kv"><span>قيد المراجعة</span><em>{NA}</em></div>
+            <p className="mcc-src">النشر من الموقع لا يخرج قبل موافقة بشرية على الأخبار.</p>
+        </section>
+
+        <section className="mcc-card">
+            <h2>سجل التغييرات</h2>
+            <div className="mcc-tabs">{['all', 'site', 'fb', 'admin'].map((k) => <button key={k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{KIND_AR[k]}</button>)}</div>
+            <ul className="mcc-feed mcc-log">{log.map((e, i) => <li key={i}><span className="mcc-time">{dayhm(e.at)}</span><div><b>{e.ch}</b>{e.u ? <a href={e.u} target="_blank" rel="noreferrer">{e.act}</a> : e.act}</div></li>)}</ul>
+            <Export name="mersad-changelog.csv" label="تنزيل السجل CSV" rows={[['الوقت', 'القناة', 'النوع', 'الحدث'], ...log.map((e) => [cdt(e.at), e.ch, KIND_AR[e.kind] || e.kind, e.act])]} />
+        </section>
+    </>;
+}
+
+
+function Newsroom() {
+    const b = (pg as any).pub || {};
+    const news = (b.news || []) as any[];
+    const cats = Object.entries((b.cats || {}) as Record<string, number>).sort((a, c) => c[1] - a[1]).slice(0, 6);
+    const [q, setQ] = React.useState('');
+    const [c, setC] = React.useState('الكل');
+    const list = news.filter((n) => (c === 'الكل' || n.c === c) && (!q.trim() || (n.t || '').includes(q.trim())));
+    const s = b.site || {};
+    return <section className="mcc-card">
+        <h2>غرفة الأخبار</h2>
+        <p className="mcc-src">أحدث {num(news.length)} خبر من سجل الموقع، لقطة {pdate(pg.generated_cairo)}.</p>
+        <div className="mcc-tiles">
+            <div className="mcc-tile"><span>إجمالي الأخبار</span><b>{num(s.published ?? 0)}</b><em>في السجل</em></div>
+            <div className="mcc-tile"><span>عاجل ٢٤ ساعة</span><b>{num(b.urgent24 ?? 0)}</b><em>تصنيف عاجل</em></div>
+            <div className="mcc-tile"><span>مسودات</span><b>{num(s.drafts ?? 0)}</b><em>بانتظار النشر</em></div>
+            <div className="mcc-tile"><span>نُشر ٢٤ ساعة</span><b>{num(s.h24 ?? 0)}</b><em>كل الأقسام</em></div>
+        </div>
+        <input className="mcc-in" placeholder="ابحث في العناوين" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="mcc-tabs">
+            <button className={c === 'الكل' ? 'on' : ''} onClick={() => setC('الكل')}>الكل</button>
+            {cats.map(([n]) => <button key={n} className={c === n ? 'on' : ''} onClick={() => setC(n)}>{n}</button>)}
+        </div>
+        <ul className="mcc-feed mcc-log">{list.slice(0, 40).map((n, i) => <li key={i}><span className="mcc-time">{dshort(n.a)}</span><div>{n.t}<small className="mcc-meta">{n.c} · {n.s === 'published' ? 'منشور' : 'مسودة'} · {n.b === 'admin' ? 'بشري' : 'آلي'}</small></div></li>)}</ul>
+        {!list.length && <p className="mcc-src">لا نتائج مطابقة.</p>}
+        <Export name="mersad-newsroom.csv" label="تنزيل النتائج CSV" rows={[['الوقت', 'القسم', 'الحالة', 'العنوان'], ...list.map((n) => [cdt(n.a), n.c, n.s, n.t])]} />
+    </section>;
+}
+
+function Triage() {
+    const t = (((pg as any).pub?.triage) || []) as any[];
+    const [k, setK] = React.useState(t.length ? t[0].k : '');
+    if (!t.length) return null;
+    const x = t.find((p) => p.k === k) || t[0];
+    const total = t.reduce((a, p) => a + p.c.length, 0);
+    const fu = (pg.pages.find((p) => p.key === x.k) as any)?.profile?.follow_up ?? 0;
+    return <section className="mcc-card">
+        <h2>الجمهور والتفاعل</h2>
+        <p className="mcc-src">تعليقات محفوظة بلا رد، {num(total)} في القائمة. المصدر: واجهة ميتا Graph.</p>
+        <div className="mcc-tabs">{t.map((p) => <button key={p.k} className={p.k === k ? 'on' : ''} onClick={() => setK(p.k)}>{p.name.length > 16 ? p.name.slice(0, 14) + '…' : p.name}</button>)}</div>
+        <div className="mcc-kv"><span>بلا رد على هذه الصفحة</span><em>{num(fu)}</em></div>
+        <ul className="mcc-top">{x.c.map((c: any, i: number) => <li key={i}><span className="mcc-cm">«{c.m}»</span><span>{pdate(c.t)}{c.l ? ' · إعجابات ' + num(c.l) : ''}</span></li>)}</ul>
+        {!x.c.length && <p className="mcc-src">لا تعليقات معلّقة على هذه الصفحة.</p>}
+        <Export name="mersad-comments.csv" label="تنزيل التعليقات CSV" rows={[['الصفحة', 'التعليق', 'الإعجابات', 'التاريخ'], ...x.c.map((c: any) => [x.name, c.m, c.l, c.t])]} />
+    </section>;
+}
+
+
+const SORTS: [string, string][] = [['eng', 'تفاعل'], ['r', 'تفاعلات'], ['c', 'تعليقات'], ['s', 'مشاركات'], ['t', 'الأحدث']];
+
+function PostAnalytics() {
+    const b = (pg as any).pub || {};
+    const rows = (b.posts || []) as any[];
+    const [srt, setSrt] = React.useState('eng');
+    const [pk, setPk] = React.useState('all');
+    const eng = (p: any) => (p.r || 0) + (p.c || 0) * 2 + (p.s || 0) * 3;
+    const list = rows.filter((p) => pk === 'all' || p.k === pk).sort((a, b2) => srt === 't' ? String(b2.t || '').localeCompare(String(a.t || '')) : srt === 'eng' ? eng(b2) - eng(a) : (b2[srt] || 0) - (a[srt] || 0));
+    const top = list.slice(0, 25);
+    return <section className="mcc-card">
+        <h2>تحليلات المنشورات</h2>
+        <p className="mcc-src">{num(rows.length)} منشورا من آخر لقطة. الترتيب حسب {SORTS.find((x) => x[0] === srt)?.[1]}. التفاعل = تفاعلات + تعليقات×٢ + مشاركات×٣.</p>
+        <div className="mcc-tabs">{SORTS.map(([k, t]) => <button key={k} className={srt === k ? 'on' : ''} onClick={() => setSrt(k)}>{t}</button>)}</div>
+        <div className="mcc-tabs">{['all', ...pg.pages.map((p) => p.key)].map((k) => <button key={k} className={pk === k ? 'on' : ''} onClick={() => setPk(k)}>{k === 'all' ? 'كل الصفحات' : (pg.pages.find((p) => p.key === k)?.name.slice(0, 10) || k)}</button>)}</div>
+        <ul className="mcc-top">{top.map((p, i) => <li key={i}>{p.u ? <a href={p.u} target="_blank" rel="noreferrer">{p.m || 'بدون نص'}</a> : <span className="mcc-cm">{p.m || 'بدون نص'}</span>}<span>{p.n.slice(0, 18)} · {pdate(p.t)} · تفاعلات {num(p.r)} · تعليقات {num(p.c)} · مشاركات {num(p.s)}</span></li>)}</ul>
+        <Export name="mersad-posts.csv" label="تنزيل المنشورات CSV" rows={[['الصفحة', 'التاريخ', 'النص', 'تفاعلات', 'تعليقات', 'مشاركات', 'رابط'], ...list.map((p) => [p.n, p.t, p.m, p.r, p.c, p.s, p.u])]} />
+    </section>;
+}
+
+
+const DKEY = 'mcc-drafts-v1';
+const loadDrafts = () => { try { return JSON.parse(localStorage.getItem(DKEY) || '[]'); } catch (e) { return []; } };
+
+function Studio() {
+    const [title, setTitle] = React.useState('');
+    const [body, setBody] = React.useState('');
+    const [page, setPage] = React.useState(pg.pages[0].key);
+    const [tags, setTags] = React.useState('');
+    const [drafts, setDrafts] = React.useState<any[]>(loadDrafts);
+    const [note, setNote] = React.useState('');
+    const words = body.trim() ? body.trim().split(/\s+/).length : 0;
+    const store = (d: any[]) => { setDrafts(d); try { localStorage.setItem(DKEY, JSON.stringify(d)); return true; } catch (e) { return false; } };
+    const save = () => {
+        if (!title.trim() && !body.trim()) { setNote('اكتب عنوانا أو نصا أولا'); return; }
+        const ok = store([{ id: Date.now(), t: title, b: body, p: page, g: tags, at: Date.now() }, ...drafts].slice(0, 50));
+        setNote(ok ? 'حُفظت المسودة' : 'حُفظت في هذه الجلسة. الحفظ الدائم غير متاح في هذا العرض، فنزّلها أو انسخها.');
+    };
+    const copy = async (txt: string) => { try { await navigator.clipboard.writeText(txt); setNote('تم النسخ'); } catch (e) { setNote('النسخ محجوب هنا، حدد النص وانسخه يدويا'); } };
+    const load = (d: any) => { setTitle(d.t); setBody(d.b); setPage(d.p); setTags(d.g); setNote('حُمّلت المسودة'); };
+    const drop = (e: React.DragEvent) => {
+        e.preventDefault();
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f) return;
+        if (!/\.(txt|md|csv)$/i.test(f.name)) { setNote('السحب يقبل ملفات نصية فقط الآن'); return; }
+        const r = new FileReader();
+        r.onload = () => { setBody(String(r.result || '')); setNote('حُمّل النص من ' + f.name); };
+        r.readAsText(f);
+    };
+    return <section className="mcc-card">
+        <h2>استوديو المحتوى</h2>
+        <p className="mcc-src">تحرير مسودات على جهازك. لا ينشر شيء من هنا، والنشر يبقى بموافقتك على الكلام.</p>
+        <input className="mcc-in" placeholder="العنوان" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <textarea className="mcc-ta" rows={7} placeholder="نص الخبر. اسحب ملفا نصيا هنا لإدراجه." value={body} onChange={(e) => setBody(e.target.value)} onDrop={drop} onDragOver={(e) => e.preventDefault()} />
+        <div className="mcc-kv"><span>كلمات / حروف</span><em>{num(words)} / {num(body.length)}</em></div>
+        <select className="mcc-in" value={page} onChange={(e) => setPage(e.target.value)}>{pg.pages.map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}</select>
+        <input className="mcc-in" placeholder="وسوم مفصولة بفاصلة" value={tags} onChange={(e) => setTags(e.target.value)} />
+        <div className="mcc-exp">
+            <button className="mcc-btn" onClick={save}>حفظ مسودة</button>
+            <button className="mcc-btn mcc-ghost" onClick={() => copy((title ? title + '\n\n' : '') + body)}>نسخ النص</button>
+            <button className="mcc-btn mcc-ghost" onClick={() => { const a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent((title ? title + '\n\n' : '') + body); a.download = (title || 'draft').slice(0, 40) + '.txt'; a.click(); }}>تنزيل المسودة</button>
+            <button className="mcc-btn mcc-ghost" onClick={() => { setTitle(''); setBody(''); setTags(''); setNote(''); }}>مسح</button>
+        </div>
+        {note && <p className="mcc-src">{note}</p>}
+        <h3>مسوداتك ({num(drafts.length)})</h3>
+        {drafts.length ? <ul className="mcc-top">{drafts.map((d) => <li key={d.id}><a href="#" onClick={(e) => { e.preventDefault(); load(d); }}>{d.t || 'بدون عنوان'}</a><span>{pdate(cdt(d.at))} · {pg.pages.find((x) => x.key === d.p)?.name || ''}</span><span className="mcc-exp"><button className="mcc-btn mcc-ghost" onClick={() => load(d)}>تحميل</button><button className="mcc-btn mcc-ghost" onClick={() => store(drafts.filter((x) => x.id !== d.id))}>حذف</button></span></li>)}</ul> : <p className="mcc-src">لا مسودات بعد.</p>}
+        <div className="mcc-kv"><span>مكتبة الوسائط (صور، فيديو، صوت)</span><em>{NA}</em></div>
+        <div className="mcc-kv"><span>مساعد التحرير والصياغة الآلي</span><em>{NA}</em></div>
+        <p className="mcc-src">المساعد الآلي يحتاج مفتاح نموذج، وقاعدة المشروع تمنع أي مفتاح داخل المتصفح. مكتبة الوسائط تحتاج مساحة تخزين على خادم، وليست متاحة الآن.</p>
+    </section>;
+}
+
+function Archive() {
+    const b = (pg as any).pub || {};
+    const news = (b.news || []) as any[];
+    const posts = (b.posts || []) as any[];
+    const [q, setQ] = React.useState('');
+    const all = [
+        ...news.map((n) => ({ t: n.t || '', at: n.a || 0, src: 'الموقع', cat: n.c || '', u: '' })),
+        ...posts.map((x) => ({ t: x.m || 'بدون نص', at: pms(x.t), src: x.n || '', cat: 'فيسبوك', u: x.u || '' })),
+    ].sort((a, c) => c.at - a.at);
+    const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
+    const seen: Record<string, number> = {};
+    all.forEach((x) => { const k = norm(x.t).slice(0, 60); seen[k] = (seen[k] || 0) + 1; });
+    const dupes = Object.values(seen).filter((n) => n > 1).length;
+    const list = q.trim() ? all.filter((x) => x.t.includes(q.trim())) : all;
+    return <section className="mcc-card">
+        <h2>الأرشيف</h2>
+        <p className="mcc-src">{num(all.length)} عنصرا (أخبار الموقع ومنشورات الصفحات). البحث في النصوص المتاحة فقط.</p>
+        <div className="mcc-tiles">
+            <div className="mcc-tile"><span>أخبار مؤرشفة</span><b>{num(news.length)}</b><em>أحدث ١٥٠</em></div>
+            <div className="mcc-tile"><span>منشورات مؤرشفة</span><b>{num(posts.length)}</b><em>آخر ٢٠ لكل صفحة</em></div>
+            <div className="mcc-tile"><span>عناوين مكررة</span><b>{num(dupes)}</b><em>تشابه في أول ٦٠ حرفا</em></div>
+            <div className="mcc-tile"><span>صور وفيديو ومستندات</span><b>—</b><em>{NA}</em></div>
+        </div>
+        <input className="mcc-in" placeholder="بحث في الأرشيف" value={q} onChange={(e) => setQ(e.target.value)} />
+        <ul className="mcc-top">{list.slice(0, 30).map((x, i) => <li key={i}>{x.u ? <a href={x.u} target="_blank" rel="noreferrer">{x.t}</a> : <span className="mcc-cm">{x.t}</span>}<span>{x.src} · {pdate(cdt(x.at))} · {x.cat}</span></li>)}</ul>
+        {!list.length && <p className="mcc-src">لا نتائج.</p>}
+        <Export name="mersad-archive.csv" label="تنزيل الأرشيف CSV" rows={[['النص', 'المصدر', 'التاريخ', 'القسم', 'الرابط'], ...list.map((x) => [x.t, x.src, cdt(x.at), x.cat, x.u])]} />
+        <p className="mcc-src">أرشيف الصور والفيديو والمستندات غير متاح: لا مساحة تخزين على خادم بعد.</p>
+    </section>;
+}
+
+
+const NAV: [string, string][] = [['الرئيسية', ''], ['النشر', 'لوحة النشر'], ['غرفة الأخبار', 'غرفة الأخبار'], ['الاستوديو', 'استوديو المحتوى'], ['الأرشيف', 'الأرشيف'], ['الجمهور', 'الجمهور والتفاعل'], ['المنشورات', 'تحليلات المنشورات'], ['الملفات', 'ملف كل صفحة'], ['التنبيهات', 'التنبيهات'], ['المهام', 'المهام'], ['الأمان', 'الأمان والصلاحيات'], ['التحليلات', 'تحليلات الصفحات']];
+
+function Nav({ light, onLight }: { light: boolean; onLight: () => void }) {
+    const [q, setQ] = React.useState('');
+    const b = (pg as any).pub || {};
+    const go = (h: string) => {
+        if (!h) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        const s = [...document.querySelectorAll('section')].find((x) => x.querySelector('h2') && x.querySelector('h2').textContent.includes(h));
+        if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const results = React.useMemo(() => {
+        const t = q.trim();
+        if (t.length < 2) return [] as any[];
+        const out: any[] = [];
+        ((b.news || []) as any[]).forEach((n) => { if ((n.t || '').includes(t)) out.push({ k: 'خبر', t: n.t, h: 'غرفة الأخبار' }); });
+        ((b.posts || []) as any[]).forEach((p) => { if ((p.m || '').includes(t)) out.push({ k: 'منشور', t: p.m, h: 'تحليلات المنشورات' }); });
+        ((b.triage || []) as any[]).forEach((p) => { (p.c || []).forEach((c: any) => { if ((c.m || '').includes(t)) out.push({ k: 'تعليق', t: c.m, h: 'الجمهور والتفاعل' }); }); });
+        loadDrafts().forEach((d: any) => { if (((d.t || '') + ' ' + (d.b || '')).includes(t)) out.push({ k: 'مسودة', t: d.t || 'بدون عنوان', h: 'استوديو المحتوى' }); });
+        return out.slice(0, 10);
+    }, [q]);
+    return <div className="mcc-nav">
+        <div className="mcc-chips">
+            {NAV.map(([label, h]) => <button key={label} onClick={() => go(h)}>{label}</button>)}
+            <button onClick={onLight}>{light ? 'الوضع الليلي' : 'الوضع الفاتح'}</button>
+            <button onClick={() => window.print()}>طباعة / PDF</button>
+        </div>
+        <input className="mcc-in" placeholder="بحث شامل: خبر، منشور، تعليق، مسودة" value={q} onChange={(e) => setQ(e.target.value)} />
+        {results.length > 0 && <div className="mcc-res">{results.map((r, i) => <button key={i} onClick={() => { go(r.h); setQ(''); }}><em>{r.k}</em>{r.t}</button>)}</div>}
+    </div>;
+}
+
+function Security() {
+    const b = (pg as any).pub || {};
+    const ok: [string, string][] = [
+        ['تشفير بيانات الصفحات في المستودع العام', 'AES-256-GCM بمفتاح من PBKDF2'],
+        ['مفتاح التشفير', 'في الخزنة، لا في المتصفح ولا في الكود'],
+        ['مفاتيح واجهات API', 'لا يوجد أي مفتاح في الواجهة'],
+        ['وصول هذه اللوحة', 'ملف خاص، لا رابط عام'],
+        ['نسخ احتياطي', 'إعادة بناء كل ٥ دقائق ومستودع git'],
+        ['سجل تدقيق', 'سجل إدارة الموقع وسجل التغييرات'],
+    ];
+    const na: [string, string][] = [
+        ['مصادقة متعددة العوامل', 'لا خادم مصادقة بعد'],
+        ['صلاحيات حسب الدور', 'ميتا لا تتيح قراءة الأدوار'],
+        ['إدارة الجلسات وإلغاء الصلاحيات', 'لا خادم جلسات'],
+        ['تسجيل محاولات الدخول', 'لا نقطة دخول خاصة بنا'],
+        ['حماية واجهات API خاصة', 'لا واجهة خلفية منشورة'],
+    ];
+    const audit = ((b.log || []) as any[]).filter((e) => e.kind === 'admin').slice(0, 12);
+    return <section className="mcc-card">
+        <h2>الأمان والصلاحيات</h2>
+        <p className="mcc-src">حالة فعلية لما هو مطبق، وما لا يوجد له مصدر. لا شارات شكلية.</p>
+        <ul className="mcc-svc">{ok.map(([a, c]) => <li key={a}><i className="ok" />{a}<em>{c}</em></li>)}</ul>
+        <ul className="mcc-svc">{na.map(([a, c]) => <li key={a}><i className="unk" />{a}<em>{c}</em></li>)}</ul>
+        <h3>سجل التدقيق</h3>
+        {audit.length ? <ul className="mcc-feed mcc-log">{audit.map((e, i) => <li key={i}><span className="mcc-time">{dayhm(e.at)}</span><div><b>{e.ch}</b>{e.act}</div></li>)}</ul> : <p className="mcc-src">{NA}</p>}
+    </section>;
+}
+
+function Profiles() {
+    const [k, setK] = React.useState(pg.pages[0].key);
+    const x: any = pg.pages.find((p) => p.key === k) || pg.pages[0];
+    const f = x.profile;
+    const ctotal = Object.values(f.types as Record<string, number>).reduce((a, b) => a + b, 0) || 1;
+    return <section className="mcc-card mcc-prof">
+        <h2>ملف كل صفحة</h2>
+        <p className="mcc-src">اختر الصفحة. المصدر: واجهة ميتا Graph، لقطة {pdate(pg.generated_cairo)}.</p>
+        <div className="mcc-tabs" role="tablist">
+            {pg.pages.map((p) => <button key={p.key} role="tab" aria-selected={p.key === k} className={p.key === k ? 'on' : ''} onClick={() => setK(p.key)}>{p.name.length > 18 ? p.name.slice(0, 16) + '…' : p.name}</button>)}
+        </div>
+        <div className="mcc-pf-head"><b>{x.name}</b><a href={f.url} target="_blank" rel="noreferrer">فتح الصفحة على فيسبوك</a></div>
+        <h3>الهوية والإعدادات</h3>
+        <div className="mcc-kv"><span>رقم الصفحة</span><em dir="ltr">{f.id}</em></div>
+        <div className="mcc-kv"><span>الوصف والهوية البصرية</span><em>{NA}</em></div>
+        <div className="mcc-kv"><span>الحسابات والصلاحيات (أدمن، محرر)</span><em>{NA}</em></div>
+        <div className="mcc-kv"><span>روابط الربط</span><em>واجهة ميتا Graph متصلة</em></div>
+        <h3>الأداء</h3>
+        <div className="mcc-kv"><span>المتابعون</span><em>{num(x.followers)}</em></div>
+        <div className="mcc-kv"><span>تفاعل ٢٨ يوم</span><em>{num(x.eng28)}</em></div>
+        <div className="mcc-kv"><span>مشاهدات ٢٨ يوم</span><em>{num(x.views28)}</em></div>
+        <div className="mcc-kv"><span>زيارات الصفحة ٢٨ يوم</span><em>{num(x.visits28)}</em></div>
+        <div className="mcc-kv"><span>بوستات ١٤ يوم</span><em>{num(x.posts14)}</em></div>
+        <div className="mcc-kv"><span>أفضل ساعة نشر (عينة {num(x.best_hour_posts ?? 0)})</span><em>{x.best_hour == null ? NA : num(x.best_hour) + ':٠٠'}</em></div>
+        <p className="mcc-lab">المشاهدات يوميا آخر ٢٨ يوم</p><Spark v={f.views_series} color="#d9a93a" />
+        <h3>الجمهور</h3>
+        <div className="mcc-kv"><span>متابعون جدد ٢٨ يوم</span><em>{num(x.follows28)}</em></div>
+        <p className="mcc-lab">المتابعون الجدد يوميا</p><Spark v={f.follows_series} color="#6fd0a0" />
+        <div className="mcc-kv"><span>العمر والنوع والمدن</span><em>{NA}</em></div>
+        <h3>أنواع المحتوى (آخر {num(ctotal)} بوست)</h3>
+        <ul className="mcc-mix">{Object.entries(f.types as Record<string, number>).map(([t, n]) => <li key={t}><span>{TYPE_AR[t] || t || 'أخرى'}</span><i style={{ width: `${(n / ctotal) * 100}%` }} /><em>{num(n)}</em></li>)}</ul>
+        <h3>أقوى البوستات</h3>
+        <ul className="mcc-top">{f.top.map((p: any) => <li key={p.u || p.t}><a href={p.u} target="_blank" rel="noreferrer">{p.m || 'بدون نص'}</a><span>{pdate(p.t)} · تفاعلات {num(p.r)} · تعليقات {num(p.c)} · مشاركات {num(p.s)}</span></li>)}</ul>
+        <h3>الرسائل والتعليقات</h3>
+        <div className="mcc-kv"><span>تعليقات محفوظة بدون رد</span><em>{num(f.follow_up)}</em></div>
+        {f.follow_top.map((c: any) => <p key={c.t + c.m} className="mcc-cm">«{c.m}» <small>{pdate(c.t)} · إعجابات {num(c.l)}</small></p>)}
+        <div className="mcc-kv"><span>الرسائل الخاصة</span><em>{NA}</em></div>
+        <h3>سجل النشاط</h3>
+        <ul className="mcc-feed">{f.activity.map((p: any) => <li key={p.t + p.m}><span className="mcc-time">{pdate(p.t)}</span><div><a href={p.u} target="_blank" rel="noreferrer">{p.m || 'بدون نص'}</a></div></li>)}</ul>
+    </section>;
+}
+
+
+const pms = (t: string) => Date.parse(`${t.replace(' ', 'T')}:00+02:00`);
+
+function Alerts() {
+    const b = (pg as any).pub || {};
+    const now = Date.now();
+    const A: { s: string; t: string; d: string }[] = [];
+    const gms = Date.parse(`${pg.generated_cairo.replace(' ', 'T')}:00+02:00`);
+    if (now - gms > 3 * 3600e3) A.push({ s: 'hi', t: 'بيانات الصفحات قديمة', d: `آخر لقطة ${pdate(pg.generated_cairo)}` });
+    if (now - data.fb_updated > 3 * 3600e3) A.push({ s: 'lo', t: 'نسخة الموقع من بيانات فيسبوك أقدم', d: `آخر تحديث لها ${dayhm(data.fb_updated)}، والصفحات تُقرأ من بيانات الصفحات` });
+    if (now - data.ss_at > 3600e3) A.push({ s: 'hi', t: 'مزامنة الموقع متأخرة', d: `آخر تشغيل ${dayhm(data.ss_at)}` });
+    if (data.sources_bad.length) A.push({ s: 'hi', t: `${num(data.sources_bad.length)} مصدر متوقف`, d: (data.sources_bad as string[]).join('، ') });
+    pg.pages.forEach((x) => {
+        const fu = (x.profile as any).follow_up as number;
+        if (fu > 0) A.push({ s: fu > 100 ? 'hi' : 'mid', t: `${x.name}: ${num(fu)} تعليق بدون رد`, d: 'من التعليقات المحفوظة في ميتا' });
+        const act = (x.profile as any).activity as any[];
+        const last = act.length ? pms(act[0].t) : 0;
+        if (last && now - last > 48 * 3600e3) A.push({ s: 'mid', t: `${x.name}: لا منشورات جديدة`, d: `آخر منشور ${dayhm(last)}` });
+    });
+    const old = ((b.drafts as any[]) || []).filter((d) => now - d.at > 7 * 864e5);
+    if (old.length) A.push({ s: 'mid', t: `${num(old.length)} مسودة أقدم من ٧ أيام`, d: 'راجعها أو احذفها' });
+    const T = [
+        ...pg.pages.filter((x) => (x.profile as any).follow_up > 0).map((x) => ({ t: `رد على ${num((x.profile as any).follow_up)} تعليق على ${x.name}`, g: 'تفاعل' })),
+        ...(((b.drafts as any[]) || []).map((d) => ({ t: `راجع المسودة: ${d.t}`, g: 'نشر' }))),
+    ];
+    return <>
+        <section className="mcc-card">
+            <h2>التنبيهات</h2>
+            <p className="mcc-src">محسوبة من البيانات الحالية، لا رسائل تقديرية. تتحدث مع كل بناء.</p>
+            {A.length ? <ul className="mcc-al">{A.map((a, i) => <li key={i}><i className={a.s} /><div><b>{a.t}</b><span>{a.d}</span></div></li>)}</ul> : <p className="mcc-src">لا تنبيهات الآن.</p>}
+        </section>
+        <section className="mcc-card">
+            <h2>المهام</h2>
+            <p className="mcc-src">مهام مستخرجة من الإشارات الحقيقية. المسؤولون والأدوار: غير متاح، لا قراءة لهم في ميتا.</p>
+            {T.length ? <ul className="mcc-tk">{T.map((t, i) => <li key={i}><em>{t.g}</em><span>{t.t}</span></li>)}</ul> : <p className="mcc-src">لا مهام مفتوحة.</p>}
+            <Export name="mersad-tasks.csv" label="تنزيل المهام CSV" rows={[['المهمة', 'النوع'], ...T.map((t) => [t.t, t.g])]} />
+        </section>
+    </>;
+}
+
+export function App() {
+    const [light, setLight] = React.useState(false);
+    React.useEffect(() => { document.body.style.background = light ? '#f6f8fc' : '#0a1428'; }, [light]);
+    return <div className={'mcc' + (light ? ' mcc-light' : '')} dir="rtl">
+        <Nav light={light} onLight={() => setLight(!light)} />
+        <header className="mcc-head">
+            <div>
+                <div className="mcc-en">MERSAD MEDIA COMMAND CENTER</div>
+                <h1>مرصد | مركز القيادة الإعلامية</h1>
+            </div>
+            <span className="mcc-badge">المرحلة ٢ · خاص</span>
+        </header>
+        <p className="mcc-snap">لقطة بيانات: الصفحات {pdate(pg.generated_cairo)} · الموقع {dayhm(data.ss_at)}. يُعاد بناء هذه الصفحة كل ٥ دقائق.</p>
+
+        <section className="mcc-hub" aria-label="خريطة المنصات">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mcc-lines" aria-hidden="true">
+                {nodes.map((n) => <line key={n.name} x1="50" y1="50" x2={n.x} y2={n.y} className={`mcc-l-${n.state}`} />)}
+            </svg>
+            <div className="mcc-core"><b>مرصد</b><span>المركز</span></div>
+            {nodes.map((n) => <div key={n.name} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><b>{n.name}</b><span>{stLabel[n.state]}</span></div>)}
+        </section>
+        <div className="mcc-sides">
+            <div className="mcc-node mcc-n-live"><b>الموقع الإخباري</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
+            <div className="mcc-node mcc-n-unk"><b>تطبيق مرصد</b><span>لا قياس بعد</span></div>
+        </div>
+
+        <section className="mcc-tiles">
+            {tiles.map((t) => <div key={t.k} className={`mcc-tile${t.v === '—' ? ' is-na' : ''}`}><span>{t.k}</span><b>{t.v}</b><em>{t.s}</em></div>)}
+        </section>
+
+        <section className="mcc-card">
+            <h2>تحليلات الصفحات</h2>
+            <p className="mcc-src">المصدر: واجهة ميتا Graph، لقطة {num(pg.generated_cairo.slice(8, 10).replace(/^0/, ''))} {MONTHS[+pg.generated_cairo.slice(5, 7) - 1]} {num(pg.generated_cairo.slice(11))}. التفاعل والمشاهدات آخر ٢٨ يوم، المنشورات آخر ١٤ يوم.</p>
+            <ul className="mcc-pg">
+                {pg.pages.map((x) => <li key={x.key}>
+                    <b>{x.name}</b>
+                    <div className="mcc-kv"><span>المتابعون</span><em>{num(x.followers)}</em></div>
+                    <div className="mcc-kv"><span>متابعون جدد ٢٨ يوم</span><em>{num(x.follows28)}</em></div>
+                    <div className="mcc-kv"><span>تفاعل ٢٨ يوم</span><em>{num(x.eng28)}</em></div>
+                    <div className="mcc-kv"><span>مشاهدات ٢٨ يوم</span><em>{num(x.views28)}</em></div>
+                    <div className="mcc-kv"><span>بوستات ١٤ يوم</span><em>{num(x.posts14)}</em></div>
+                    <div className="mcc-kv"><span>تفاعلات / تعليقات / مشاركات</span><em>{num(x.react14)} / {num(x.comm14)} / {num(x.share14)}</em></div>
+                    <div className="mcc-kv"><span>أفضل ساعة نشر (عينة {num(x.best_hour_posts ?? 0)} بوست)</span><em>{x.best_hour == null ? 'غير متاح' : num(x.best_hour) + ':٠٠'}</em></div>
+                </li>)}
+            </ul>
+            <p className="mcc-src">أفضل ساعة تقدير أولي من عينة صغيرة، لا تعتمد عليه قبل أسبوعين من التجميع.</p>
+        </section>
+
+        <Profiles />
+
+        <section className="mcc-card">
+            <h2>حالة دورة المزامنة</h2>
+            <div className="mcc-row">
+                <Ring />
+                <ul className="mcc-legend">
+                    <li><i style={{ background: '#d9a93a' }} />نُشر في آخر دورة <b>{num(data.published)}</b></li>
+                    <li><i style={{ background: '#26385f' }} />في الانتظار <b>{num(data.queued)}</b></li>
+                    <li><i className="mcc-na" />مجدول / قيد المراجعة <b>غير متاح</b></li>
+                </ul>
+            </div>
+            <p className="mcc-src">المصدر: سجل المزامنة، {dayhm(data.ss_at)}</p>
+        </section>
+
+        <Publishing />
+
+        <Newsroom />
+
+        <Triage />
+
+        <PostAnalytics />
+
+        <Studio />
+
+        <Archive />
+
+        <Security />
+
+        <section className="mcc-card">
+            <h2>آخر النشاط على الصفحات</h2>
+            <p className="mcc-src">من بيانات الصفحات، لقطة {pdate(pg.generated_cairo)}.</p>
+            <ul className="mcc-feed mcc-log">
+                {(((pg as any).pub?.log || []) as any[]).filter((e) => e.kind === 'fb').slice(0, 6).map((e, i) => <li key={i}><span className="mcc-time">{dayhm(e.at)}</span><div><b>{e.ch}</b>{e.u ? <a href={e.u} target="_blank" rel="noreferrer">{e.act}</a> : e.act}</div></li>)}
+            </ul>
+        </section>
+
+        <section className="mcc-card">
+            <h2>حالة الخدمات</h2>
+            <ul className="mcc-svc">
+                <li><i className="ok" />مزامنة الموقع كل ٣٠ دقيقة <em>آخر تشغيل {hm(data.ss_at)}</em></li>
+                <li><i className="ok" />ناشر الأخبار والذهب <em>آخر نشر {(() => { const f = (((pg as any).pub?.log || []) as any[]).filter((e) => e.kind === 'fb'); return f.length ? dayhm(f[0].at) : NA; })()}</em></li>
+                <li><i className="ok" />مصادر الأخبار <em>{num(data.sources_ok)} من {num(data.sources_total)} تعمل</em></li>
+                <li><i className="unk" />تطبيق مرصد <em>غير معروف</em></li>
+            </ul>
+        </section>
+
+        <Alerts />
+
+        <section className="mcc-card">
+            <h2>غير متاح حاليا</h2>
+            <p className="mcc-src">لا أرقام تقديرية. كل بند هنا يظهر لما نربط مصدره.</p>
+            <ul className="mcc-un">
+                {unavailable.map(([a, b]) => <li key={a}><b>{a}</b><span>{b}</span></li>)}
+            </ul>
+        </section>
+
+        <section className="mcc-card mcc-open">
+            <h2>بند مفتوح: حسابك الشخصي</h2>
+            <p className="mcc-src">قيد تفكيرك. لا شيء يتنفذ قبل قرارك.</p>
+            <ul className="mcc-un">
+                {['مشاركة بوستات مرصد وBy the Way على بروفايلك وفي جروباتك', 'الرد على التعليقات ومتابعة جروبات أنت أدمن أو عضو فيها', 'تحضير تعليقات وبوستات بصوتك وتوافق قبل النشر', 'مساعدة في إدارة جروبات النائب والحزب والمحلة لو أنت أدمنها', 'مراجعة إعدادات الأمان والخصوصية'].map((t) => <li key={t}><b>{t}</b></li>)}
+            </ul>
+            <p className="mcc-src">تنبيه: النشاط الآلي الكثير قد يغلق الحساب، فنمشي بوتيرة بشرية. كل ما ينشر باسمك يحتاج موافقتك على الكلام قبل النشر. الدخول من الخزنة فقط.</p>
+        </section>
+
+        <section className="mcc-card">
+            <h2>وحدات المنظومة</h2>
+            <ul className="mcc-mod">
+                {modules.map(([n, t, ph, st]) => <li key={n} className={`mcc-m-${st}`}><em>{n}</em><b>{t}</b><span>{ph}</span></li>)}
+            </ul>
+        </section>
+        <p className="mcc-foot">لا يُنشر شيء من هذه الصفحة. أرقام بدون مصدر لا تظهر.</p>
+    </div>;
+}
