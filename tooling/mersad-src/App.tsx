@@ -10,21 +10,22 @@ const hm = (ms: number) => { const d = new Date(ms + CAIRO); return num(`${Strin
 const dayhm = (ms: number) => { const d = new Date(ms + CAIRO); return `${num(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${hm(ms)}`; };
 
 
-type Node = { name: string; state: 'live' | 'off' | 'unk'; sector: string; x: number; y: number; sub?: string };
+type Node = { id: string; name: string; state: 'live' | 'off' | 'unk'; sector: string; x: number; y: number; sub?: string };
 const ytN = (((pg as any).yt || {}).videos || []).length;
 const nodes: Node[] = [
-    { name: 'مرصد', state: 'live', sector: 'الصفحات', x: 50, y: 7 },
-    { name: 'توقيت المحلة', state: 'live', sector: 'الصفحات', x: 84, y: 20 },
-    { name: 'By the way', state: 'live', sector: 'الصفحات', x: 84, y: 40 },
-    { name: 'النائب أحمد بلال البرلسي', state: 'live', sector: 'الصفحات', x: 84, y: 60 },
-    { name: 'حزب التجمع بالغربية', state: 'live', sector: 'الصفحات', x: 84, y: 80 },
-    { name: 'المحلة الكبرى وناسها', state: 'off', sector: 'الجروبات', x: 82, y: 94 },
-    { name: 'جروب حزب التجمع بالغربية', state: 'off', sector: 'الجروبات', x: 50, y: 94 },
-    { name: 'جروب مكتب النائب أحمد بلال البرلسي', state: 'off', sector: 'الجروبات', x: 18, y: 94 },
-    { name: 'تطبيق مرصد الإخباري', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 16, y: 62 },
-    { name: 'قناة يوتيوب مرصد الاقتصادية', state: ytN ? 'live' : 'unk', sector: 'المنتجات', sub: ytN ? num(ytN) + ' فيديو' : undefined, x: 16, y: 40 },
-    { name: 'منصة مرصد الإخبارية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 16, y: 18 },
+    { id: 'mirsad', name: 'مرصد', state: 'live', sector: 'الصفحات', x: 50, y: 7 },
+    { id: 'mahalla', name: 'توقيت المحلة', state: 'live', sector: 'الصفحات', x: 84, y: 20 },
+    { id: 'btw', name: 'By the way', state: 'live', sector: 'الصفحات', x: 84, y: 40 },
+    { id: 'mp', name: 'النائب أحمد بلال البرلسي', state: 'live', sector: 'الصفحات', x: 84, y: 60 },
+    { id: 'party_gharbia', name: 'حزب التجمع بالغربية', state: 'live', sector: 'الصفحات', x: 84, y: 80 },
+    { id: 'g1', name: 'المحلة الكبرى وناسها', state: 'off', sector: 'الجروبات', x: 82, y: 94 },
+    { id: 'g2', name: 'جروب حزب التجمع بالغربية', state: 'off', sector: 'الجروبات', x: 50, y: 94 },
+    { id: 'g3', name: 'جروب مكتب النائب أحمد بلال البرلسي', state: 'off', sector: 'الجروبات', x: 18, y: 94 },
+    { id: 'app', name: 'تطبيق مرصد الإخباري', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 16, y: 62 },
+    { id: 'yt', name: 'قناة يوتيوب مرصد الاقتصادية', state: ytN ? 'live' : 'unk', sector: 'المنتجات', sub: ytN ? num(ytN) + ' فيديو' : undefined, x: 16, y: 40 },
+    { id: 'web', name: 'منصة مرصد الإخبارية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 16, y: 18 },
 ];
+const openEnt = (id: string) => { window.dispatchEvent(new CustomEvent('ent', { detail: id })); setTimeout(() => { const e = document.getElementById('entities'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 60); };
 const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
 
 const sumP = (f: (x: (typeof pg.pages)[number]) => number) => pg.pages.reduce((a, x) => a + f(x), 0);
@@ -386,17 +387,18 @@ function Security() {
     </section>;
 }
 
-function Profiles() {
-    const [k, setK] = React.useState(pg.pages[0].key);
+function Profiles({ fixed }: { fixed?: string }) {
+    const [k0, setK] = React.useState(pg.pages[0].key);
+    const k = fixed || k0;
     const x: any = pg.pages.find((p) => p.key === k) || pg.pages[0];
     const f = x.profile;
     const ctotal = Object.values(f.types as Record<string, number>).reduce((a, b) => a + b, 0) || 1;
     return <section className="mcc-card mcc-prof">
-        <h2>ملف كل صفحة</h2>
-        <p className="mcc-src">اختر الصفحة. المصدر: واجهة ميتا Graph، لقطة {pdate(pg.generated_cairo)}.</p>
-        <div className="mcc-tabs" role="tablist">
+        <h2>{fixed ? 'ملف الصفحة' : 'ملف كل صفحة'}</h2>
+        <p className="mcc-src">{fixed ? '' : 'اختر الصفحة. '}المصدر: واجهة ميتا Graph، لقطة {pdate(pg.generated_cairo)}.</p>
+        {!fixed && <div className="mcc-tabs" role="tablist">
             {pg.pages.map((p) => <button key={p.key} role="tab" aria-selected={p.key === k} className={p.key === k ? 'on' : ''} onClick={() => setK(p.key)}>{p.name.length > 18 ? p.name.slice(0, 16) + '…' : p.name}</button>)}
-        </div>
+        </div>}
         <div className="mcc-pf-head"><b>{x.name}</b><a href={f.url} target="_blank" rel="noreferrer">فتح الصفحة على فيسبوك</a></div>
         <h3>الهوية والإعدادات</h3>
         <div className="mcc-kv"><span>رقم الصفحة</span><em dir="ltr">{f.id}</em></div>
@@ -430,6 +432,48 @@ function Profiles() {
 
 
 const pms = (t: string) => Date.parse(`${t.replace(' ', 'T')}:00+02:00`);
+
+function Entities() {
+    const [id, setId] = React.useState('mirsad');
+    React.useEffect(() => { const h = (e: any) => setId(e.detail); window.addEventListener('ent', h); return () => window.removeEventListener('ent', h); }, []);
+    const n = nodes.find((x) => x.id === id) || nodes[0];
+    const isPage = pg.pages.some((p) => p.key === id);
+    const y = ((pg as any).yt || {}) as any;
+    const vs = (y.videos || []) as any[];
+    const st: any = ((pg as any).pub || {}).site || {};
+    const kv = (a: string, b: string) => <div className="mcc-kv" key={a}><span>{a}</span><em>{b}</em></div>;
+    const rel: Record<string, string> = {
+        yt: 'تظهر فيديوهاتها تلقائيا في باب «مرصد الاقتصادية» بالموقع والتطبيق، وخطة نشرها في قسم القناة أدناه',
+        web: 'يعرض أخبار المصادر، وفيه باب فيديو القناة، ويبني منه التطبيق',
+        app: 'يحمل نفس صفحات الموقع داخل غلاف أندرويد، وكل تحديث للموقع يحتاج نسخة جديدة منه',
+    };
+    return <section className="mcc-card" id="entities">
+        <h2>كيانات المنظومة (١١)</h2>
+        <p className="mcc-src">اختر كيانا، أو اضغط عليه في الخريطة. كل كيان بلوحته: الأداء، المحتوى، الوصول، المهام، التنبيهات، العلاقات.</p>
+        <div className="mcc-tabs" role="tablist">{nodes.map((x) => <button key={x.id} role="tab" aria-selected={x.id === id} className={x.id === id ? 'on' : ''} onClick={() => setId(x.id)}>{x.name.length > 16 ? x.name.slice(0, 14) + '…' : x.name}</button>)}</div>
+        <div className="mcc-pf-head"><b>{n.name}</b><span className="mcc-src">{n.sector}، {n.sub || stLabel[n.state]}</span></div>
+        {isPage ? <Profiles fixed={id} /> : <>
+            <h3>الأداء</h3>
+            {id === 'yt' && <>{kv('فيديوهات في الخلاصة', num(vs.length))}{kv('آخر فيديو', vs[0] ? dshort(vs[0].at) : NA)}{kv('المشتركون ومدة المشاهدة', NA)}</>}
+            {id === 'web' && <>{kv('أخبار منشورة', num(st.published ?? 0))}{kv('آخر ٢٤ ساعة', num(st.h24 ?? 0))}{kv('آخر ٧ أيام', num(st.d7 ?? 0))}{kv('مصادر تعمل', num(data.sources_ok) + ' من ' + num(data.sources_total))}{kv('الزوار والجلسات', NA)}</>}
+            {id === 'app' && <>{kv('التحميلات والمستخدمون النشطون', NA)}{kv('نسخة التطبيق', 'الإصدار ' + num(5))}</>}
+            {id.startsWith('g') && <>{kv('الأعضاء والنشاط', NA)}{kv('السبب', 'ميتا لا تتيح قراءة الجروبات عبر واجهتها العامة')}</>}
+            <h3>المحتوى والنشر</h3>
+            {id === 'yt' && <ul className="mcc-feed mcc-log">{vs.slice(0, 8).map((v) => <li key={v.id}><span className="mcc-time">{dshort(v.at)}</span><div><a href={'https://www.youtube.com/watch?v=' + v.id} target="_blank" rel="noopener">{v.t}</a></div></li>)}</ul>}
+            {id === 'web' && <>{kv('مسودات', num(st.drafts ?? 0))}{kv('مجدول', num(st.scheduled ?? 0))}{kv('نشر آلي / يدوي', num(st.auto ?? 0) + ' / ' + num(st.admin ?? 0))}</>}
+            {(id === 'app' || id.startsWith('g')) && kv('المحتوى والنشر', NA)}
+            <h3>الوصول والتفاعل والنمو</h3>
+            {id === 'yt' ? kv('المشاهدات والتفاعل', NA) : kv('الوصول والتفاعل والنمو', NA)}
+            <h3>المهام والمشروعات المفتوحة</h3>
+            {kv('المهام', NA)}
+            <h3>التنبيهات والفرص</h3>
+            {kv('التنبيهات', NA)}
+            <h3>العلاقات والتكامل</h3>
+            <p className="mcc-src">{rel[id] || 'مرتبط بالصفحات المناظرة. غير مربوط بقراءة بيانات.'}</p>
+            {id === 'yt' && <p className="mcc-src"><a href={y.url} target="_blank" rel="noopener">فتح القناة</a></p>}
+        </>}
+    </section>;
+}
 
 function Alerts() {
     const b = (pg as any).pub || {};
@@ -487,7 +531,7 @@ export function App() {
                 {nodes.map((n) => <line key={n.name} x1="50" y1="50" x2={n.x} y2={n.y} className={`mcc-l-${n.state}`} />)}
             </svg>
             <div className="mcc-core"><b>مرصد</b><span>المركز</span></div>
-            {nodes.map((n) => <div key={n.name} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><small className="mcc-sec">{n.sector}</small><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
+            {nodes.map((n) => <div key={n.name} role="button" onClick={() => openEnt(n.id)} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><small className="mcc-sec">{n.sector}</small><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
         </section>
         <div className="mcc-sides">
             <div className="mcc-node mcc-n-live"><b>منصة مرصد الإخبارية – نسخة الويب</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
@@ -516,7 +560,7 @@ export function App() {
             <p className="mcc-src">أفضل ساعة تقدير أولي من عينة صغيرة، لا تعتمد عليه قبل أسبوعين من التجميع.</p>
         </section>
 
-        <Profiles />
+        <Entities />
 
         <section className="mcc-card">
             <h2>حالة دورة المزامنة</h2>
