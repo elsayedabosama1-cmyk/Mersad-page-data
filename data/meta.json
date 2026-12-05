@@ -1,8 +1,8 @@
 {
  "errors": [],
- "generated_cairo": "2026-12-05 08:33",
- "generated_utc": "2026-12-05T06:34:14Z",
- "mode": "full",
+ "generated_cairo": "2026-12-05 08:35",
+ "generated_utc": "2026-12-05T06:35:45Z",
+ "mode": "fast",
  "refresh_minutes": {
   "followers_posts_comments": 5,
   "insights": 60
