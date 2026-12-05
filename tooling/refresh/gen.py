@@ -79,9 +79,12 @@ json.dump(new,open(P+'/pages.json','w'),ensure_ascii=False,indent=1)
 print('WROTE',new['generated_cairo'],'ch' if old.get('generated_cairo')!=new['generated_cairo'] else 'same')
 # ---- YouTube channel feed (public RSS, no key) ----
 try:
-    _ph=json.load(urllib.request.urlopen('https://api.github.com/repos/elsayedabosama1-cmyk/mirsad/contents/photos',timeout=20))
+    _rq=urllib.request.Request('https://api.github.com/repos/elsayedabosama1-cmyk/mirsad/contents/photos',headers={'Authorization':'Bearer '+tok,'User-Agent':'mersad-command'})
+    _ph=json.load(urllib.request.urlopen(_rq,timeout=20))
     new['media']=[{'n':x['name'],'u':'https://elsayedabosama1-cmyk.github.io/mirsad/photos/'+x['name'],'z':x['size']} for x in _ph if x.get('type')=='file' and x['name'].lower().endswith(('.jpg','.jpeg','.png','.webp'))][:40]
-except Exception as ex: print('media list failed',ex)
+except Exception as ex:
+    print('media list failed',ex)
+    if old.get('media'): new['media']=old['media']
 import xml.etree.ElementTree as ET, re as _re
 YT_ID='UC_AaGEyOmpe8bmDF1iQDRkg'
 yt={'channel':'مرصد الاقتصادية','url':'https://www.youtube.com/@elsayedmohamed2110','platform':'https://files.instinct.com/ej2go3wjx6fy','videos':[],'ok':False}
