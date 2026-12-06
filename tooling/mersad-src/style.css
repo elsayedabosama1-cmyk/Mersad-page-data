@@ -122,3 +122,8 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 .mcc-core b { font-size: 13px; line-height: 1.35; text-align: center; padding: 0 6px; }
 .mcc-links { margin-top: 2px; }
 .mcc-links a { color: var(--gold); text-decoration: none; }
+
+/* centre of the map = the brand itself, not a node */
+.mcc-core { width: 132px; height: 132px; }
+.mcc-core b { font-size: 14px; line-height: 1.3; }
+.mcc-core .mcc-core-tag { font-size: 8.5px; line-height: 1.35; color: var(--mut); padding: 0 8px; text-align: center; }

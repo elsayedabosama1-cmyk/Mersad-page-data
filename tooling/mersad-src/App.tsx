@@ -21,9 +21,7 @@ const nodes: Node[] = [
     { id: 'g1', name: 'المحلة الكبرى وناسها', state: 'off', sector: 'الجروبات', x: 82, y: 94 },
     { id: 'g2', name: 'جروب حزب التجمع بالغربية', state: 'off', sector: 'الجروبات', x: 50, y: 94 },
     { id: 'g3', name: 'جروب مكتب النائب أحمد بلال البرلسي', state: 'off', sector: 'الجروبات', x: 18, y: 94 },
-    { id: 'app', name: 'تطبيق مرصد الاقتصادية', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 16, y: 62 },
     { id: 'yt', name: 'قناة يوتيوب مرصد الاقتصادية', state: ytN ? 'live' : 'unk', sector: 'المنتجات', sub: ytN ? num(ytN) + ' فيديو' : undefined, x: 16, y: 40 },
-    { id: 'web', name: 'منصة مرصد الاقتصادية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 16, y: 18 },
 ];
 const openEnt = (id: string) => { window.dispatchEvent(new CustomEvent('ent', { detail: id })); setTimeout(() => { const e = document.getElementById('entities'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 60); };
 const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
@@ -700,13 +698,9 @@ export function App() {
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mcc-lines" aria-hidden="true">
                 {nodes.map((n) => <line key={n.name} x1="50" y1="50" x2={n.x} y2={n.y} className={`mcc-l-${n.state}`} />)}
             </svg>
-            <div className="mcc-core"><b>مرصد الاقتصادية</b><span>المركز</span></div>
+            <div className="mcc-core"><b>مرصد الاقتصادية</b></div>
             {nodes.map((n) => <div key={n.name} role="button" onClick={() => openEnt(n.id)} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><small className="mcc-sec">{n.sector}</small><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
         </section>
-        <div className="mcc-sides">
-            <div className="mcc-node mcc-n-live"><b>منصة مرصد الاقتصادية – نسخة الويب</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
-            <div className="mcc-node mcc-n-unk"><b>تطبيق مرصد الاقتصادية</b><span>لا قياس بعد</span></div>
-        </div>
 
         <section className="mcc-tiles">
             {tiles.map((t) => <div key={t.k} className={`mcc-tile${t.v === '—' ? ' is-na' : ''}`}><span>{t.k}</span><b>{t.v}</b><em>{t.s}</em></div>)}
