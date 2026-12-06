@@ -31,33 +31,5 @@
   "2026-12-07": 2
  },
  "digest_sent": {},
- "pending": [
-  {
-   "st": "بطاطس",
-   "v": 50.0,
-   "unit": "كجم",
-   "cap": 35,
-   "why": [
-    "السعر 50 جنيه/كجم عند سقف التنبيه 35",
-    "لغة قفزة في الخبر"
-   ],
-   "t": "البطاطس بـ50 جنيهًا والبصل يشتعل.. تحركات برلمانية عاجلة لمواجهة غلاء المحاصيل",
-   "o": "شبكة تواصل الإخبارية",
-   "at": 1796575770000,
-   "u": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBPSkdROVBPcVlGZUxuTTFVeWF6X010eEJZSnVad1AzM216aFpjYmFvMlRDa0V2YXpzM3N0d2E0NFZ1MlRwMzBiakxucGNYb0UtVDgw?oc=5"
-  },
-  {
-   "st": "بطاطس",
-   "v": 40.0,
-   "unit": "كجم",
-   "cap": 35,
-   "why": [
-    "السعر 40 جنيه/كجم عند سقف التنبيه 35"
-   ],
-   "t": "ارتفاع أسعار البطاطس لـ40 جنيهًا للكيلو.. وطلب إحاطة عاجل للحكومة",
-   "o": "الحق والضلال",
-   "at": 1796551843000,
-   "u": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5GRXhMY0JBVWZkZ3M3eXZRRDFCQWNUUkF6QWxscWJqVUxXYTd3MVlQTnhRUjBsNk1FVGJHa19WT0lnRnp4NDZCWXRkZkNfZzcz?oc=5"
-  }
- ]
+ "pending": []
 }
