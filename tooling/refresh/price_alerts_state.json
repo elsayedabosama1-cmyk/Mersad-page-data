@@ -16,7 +16,9 @@
    "v": 35.0
   }
  },
- "sent_by_day": {},
+ "sent_by_day": {
+  "2026-12-06": 0
+ },
  "digest_sent": {},
  "pending": []
 }
