@@ -21,9 +21,9 @@ const nodes: Node[] = [
     { id: 'g1', name: 'المحلة الكبرى وناسها', state: 'off', sector: 'الجروبات', x: 82, y: 94 },
     { id: 'g2', name: 'جروب حزب التجمع بالغربية', state: 'off', sector: 'الجروبات', x: 50, y: 94 },
     { id: 'g3', name: 'جروب مكتب النائب أحمد بلال البرلسي', state: 'off', sector: 'الجروبات', x: 18, y: 94 },
-    { id: 'app', name: 'تطبيق مرصد الإخباري', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 16, y: 62 },
+    { id: 'app', name: 'تطبيق مرصد الاقتصادية', state: 'unk', sector: 'المنتجات', sub: 'لا قياس بعد', x: 16, y: 62 },
     { id: 'yt', name: 'قناة يوتيوب مرصد الاقتصادية', state: ytN ? 'live' : 'unk', sector: 'المنتجات', sub: ytN ? num(ytN) + ' فيديو' : undefined, x: 16, y: 40 },
-    { id: 'web', name: 'منصة مرصد الإخبارية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 16, y: 18 },
+    { id: 'web', name: 'منصة مرصد الاقتصادية – نسخة الويب', state: 'live', sector: 'المنتجات', x: 16, y: 18 },
 ];
 const openEnt = (id: string) => { window.dispatchEvent(new CustomEvent('ent', { detail: id })); setTimeout(() => { const e = document.getElementById('entities'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 60); };
 const stLabel = { live: 'متصل', off: 'غير متاح', unk: 'غير معروف' };
@@ -54,7 +54,7 @@ const modules = [
 
 const unavailable = [
     ['الجروبات', 'لا توجد قراءة للجروبات بعد'],
-    ['تطبيق مرصد', 'لا يوجد قياس للنشاط داخله حاليا'],
+    ['تطبيق مرصد الاقتصادية', 'لا يوجد قياس للنشاط داخله حاليا'],
     ['زيارات الموقع', 'لا يوجد مصدر قياس مفعّل'],
     ['قيد المراجعة', 'لا يوجد سجل مراجعة مخزّن'],
     ['جدولة فيسبوك', 'لا قراءة للجدولة في واجهة ميتا المتاحة'],
@@ -704,8 +704,8 @@ export function App() {
             {nodes.map((n) => <div key={n.name} role="button" onClick={() => openEnt(n.id)} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><small className="mcc-sec">{n.sector}</small><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
         </section>
         <div className="mcc-sides">
-            <div className="mcc-node mcc-n-live"><b>منصة مرصد الإخبارية – نسخة الويب</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
-            <div className="mcc-node mcc-n-unk"><b>تطبيق مرصد الإخباري</b><span>لا قياس بعد</span></div>
+            <div className="mcc-node mcc-n-live"><b>منصة مرصد الاقتصادية – نسخة الويب</b><span>متصل، {num(data.sources_ok)} من {num(data.sources_total)} مصدر يعمل</span></div>
+            <div className="mcc-node mcc-n-unk"><b>تطبيق مرصد الاقتصادية</b><span>لا قياس بعد</span></div>
         </div>
 
         <section className="mcc-tiles">
@@ -779,7 +779,7 @@ export function App() {
                 <li><i className="ok" />مزامنة الموقع كل ٣٠ دقيقة <em>آخر تشغيل {hm(data.ss_at)}</em></li>
                 <li><i className="ok" />ناشر الأخبار والذهب <em>آخر نشر {(() => { const f = (((pg as any).pub?.log || []) as any[]).filter((e) => e.kind === 'fb'); return f.length ? dayhm(f[0].at) : NA; })()}</em></li>
                 <li><i className="ok" />مصادر الأخبار <em>{num(data.sources_ok)} من {num(data.sources_total)} تعمل</em></li>
-                <li><i className="unk" />تطبيق مرصد <em>غير معروف</em></li>
+                <li><i className="unk" />تطبيق مرصد الاقتصادية <em>غير معروف</em></li>
             </ul>
         </section>
 
@@ -797,7 +797,7 @@ export function App() {
             <h2>بند مفتوح: حسابك الشخصي</h2>
             <p className="mcc-src">قيد تفكيرك. لا شيء يتنفذ قبل قرارك.</p>
             <ul className="mcc-un">
-                {['مشاركة بوستات مرصد وBy the Way على بروفايلك وفي جروباتك', 'الرد على التعليقات ومتابعة جروبات أنت أدمن أو عضو فيها', 'تحضير تعليقات وبوستات بصوتك وتوافق قبل النشر', 'مساعدة في إدارة جروبات النائب والحزب والمحلة لو أنت أدمنها', 'مراجعة إعدادات الأمان والخصوصية'].map((t) => <li key={t}><b>{t}</b></li>)}
+                {['مشاركة بوستات مرصد الاقتصادية وBy the Way على بروفايلك وفي جروباتك', 'الرد على التعليقات ومتابعة جروبات أنت أدمن أو عضو فيها', 'تحضير تعليقات وبوستات بصوتك وتوافق قبل النشر', 'مساعدة في إدارة جروبات النائب والحزب والمحلة لو أنت أدمنها', 'مراجعة إعدادات الأمان والخصوصية'].map((t) => <li key={t}><b>{t}</b></li>)}
             </ul>
             <p className="mcc-src">تنبيه: النشاط الآلي الكثير قد يغلق الحساب، فنمشي بوتيرة بشرية. كل ما ينشر باسمك يحتاج موافقتك على الكلام قبل النشر. الدخول من الخزنة فقط.</p>
         </section>
