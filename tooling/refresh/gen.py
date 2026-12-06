@@ -79,6 +79,11 @@ try:
     import price_watch as pw
     new['prices']=pw.build(items, now)
     print('prices flagged',len(new['prices']['flagged']),'staples',len(new['prices']['staples']))
+    try:
+        import alerts
+        alerts.run(new['prices'], now)
+    except Exception as e:
+        print('alerts failed',e)
 except Exception as e:
     print('price watch failed',e)
     if old.get('prices'): new['prices']=old['prices']
