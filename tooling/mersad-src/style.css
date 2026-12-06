@@ -111,3 +111,14 @@ html, body, #root { margin: 0; min-height: 100%; background: #0a1428; }
 .mcc-cmp { margin: 12px 0; } .mcc-cmp > b { font-size: 13px; }
 .mcc-bar { position: relative; height: 22px; background: #0f2550; border-radius: 6px; margin: 4px 0; overflow: hidden; } .mcc-bar i { position: absolute; inset: 0 auto 0 0; background: #8a6f2a; } .mcc-bar.g i { background: #2f7d5b; } .mcc-bar span { position: relative; font-size: 11px; line-height: 22px; padding: 0 8px; }
 .mcc-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; } .mcc-media a { display: block; text-decoration: none; color: var(--mut); } .mcc-media img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #0f2550; border: 1px solid var(--ln); } .mcc-media small { display: block; font-size: 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* brand mark + official links */
+.mcc-brand { display: flex; align-items: center; gap: 10px; }
+.mcc-mark { width: 44px; height: 44px; flex: none; filter: drop-shadow(0 0 10px #d9a93a55); }
+.mcc-brand h1 { margin: 0; }
+.mcc-tag { font-size: 11px; color: var(--gold); margin: 2px 0 0; }
+.mcc-cc { font-size: 11px; color: var(--mut); margin: 1px 0 0; }
+.mcc-core { width: 124px; height: 124px; }
+.mcc-core b { font-size: 13px; line-height: 1.35; text-align: center; padding: 0 6px; }
+.mcc-links { margin-top: 2px; }
+.mcc-links a { color: var(--gold); text-decoration: none; }

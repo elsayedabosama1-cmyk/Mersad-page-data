@@ -13,7 +13,7 @@ const dayhm = (ms: number) => { const d = new Date(ms + CAIRO); return `${num(d.
 type Node = { id: string; name: string; state: 'live' | 'off' | 'unk'; sector: string; x: number; y: number; sub?: string };
 const ytN = (((pg as any).yt || {}).videos || []).length;
 const nodes: Node[] = [
-    { id: 'mirsad', name: 'مرصد', state: 'live', sector: 'الصفحات', x: 50, y: 7 },
+    { id: 'mirsad', name: 'مرصد الاقتصادية', state: 'live', sector: 'الصفحات', x: 50, y: 7 },
     { id: 'mahalla', name: 'توقيت المحلة', state: 'live', sector: 'الصفحات', x: 84, y: 20 },
     { id: 'btw', name: 'By the way', state: 'live', sector: 'الصفحات', x: 84, y: 40 },
     { id: 'mp', name: 'النائب أحمد بلال البرلسي', state: 'live', sector: 'الصفحات', x: 84, y: 60 },
@@ -378,6 +378,7 @@ function YouTube() {
         <h3>آخر ما نُشر</h3>
         <ul className="mcc-feed mcc-log">{vs.map((v) => <li key={v.id}><span className="mcc-time">{dshort(v.at)}</span><div><a href={'https://www.youtube.com/watch?v=' + v.id} target="_blank" rel="noopener">{v.t}</a><small className="mcc-meta">{v.v != null ? num(v.v) + ' مشاهدة' : NA}</small></div></li>)}</ul>
         {!vs.length && <p className="mcc-src">لا فيديوهات في الخلاصة بعد. {NA}</p>}
+        <p className="mcc-src">مقصد القناة: <a href={y.url} target="_blank" rel="noopener">{String(y.url || '').replace(/^https?:\/\/(www\.)?youtube\.com\//, '')}</a></p>
         <p className="mcc-src"><a href={y.url} target="_blank" rel="noopener">فتح القناة</a> · <a href={y.platform} target="_blank" rel="noopener">منصة مرصد الاقتصادية (خاص)</a> · الفيديوهات تظهر تلقائيا في باب «فيديو» بالموقع بعد نشرها (قيد المراجعة).</p>
     </section>;
 }
@@ -666,6 +667,9 @@ function Alerts() {
 }
 
 export function App() {
+    const ytUrl = (((pg as any).yt || {}).url || '') as string;
+    const fbUrl: string = ((((pg as any).pages || []).find((x: any) => x.key === 'mirsad') || {}).profile || {}).url || '';
+    const hnd = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
     const [light, setLight] = React.useState(false);
     React.useEffect(() => { document.body.style.background = light ? '#f6f8fc' : '#0a1428'; }, [light]);
     return <div className={'mcc' + (light ? ' mcc-light' : '')} dir="rtl">
@@ -673,17 +677,30 @@ export function App() {
         <header className="mcc-head">
             <div>
                 <div className="mcc-en">MERSAD MEDIA COMMAND CENTER</div>
-                <h1>مرصد | مركز القيادة الإعلامية</h1>
+                <div className="mcc-brand">
+                    <svg className="mcc-mark" viewBox="0 0 48 48" aria-hidden="true">
+                        <defs><linearGradient id="mg" x1="0" y1="0" x2="48" y2="48"><stop offset="0" stopColor="#f0d38a" /><stop offset=".5" stopColor="#c9962f" /><stop offset="1" stopColor="#f4e0a6" /></linearGradient></defs>
+                        <circle cx="24" cy="24" r="20" fill="none" stroke="url(#mg)" strokeWidth="2.4" />
+                        <circle cx="24" cy="24" r="13.5" fill="none" stroke="#d9a93a" strokeWidth="1" opacity=".55" />
+                        <circle cx="24" cy="24" r="3" fill="#e7c168" />
+                    </svg>
+                    <div>
+                        <h1>مرصد الاقتصادية</h1>
+                        <p className="mcc-tag">نراقب الأسواق.. ونكشف الأرقام</p>
+                        <p className="mcc-cc">مركز القيادة الإعلامية</p>
+                    </div>
+                </div>
             </div>
             <span className="mcc-badge">المرحلة ٢ · خاص</span>
         </header>
         <p className="mcc-snap">لقطة بيانات: الصفحات {pdate(pg.generated_cairo)} · الموقع {dayhm(data.ss_at)}. يُعاد بناء هذه الصفحة كل ٥ دقائق.</p>
+        <p className="mcc-src mcc-links">القناة <a href={ytUrl} target="_blank" rel="noopener" dir="ltr">{hnd(ytUrl)}</a> · الصفحة <a href={fbUrl} target="_blank" rel="noopener" dir="ltr">{hnd(fbUrl)}</a></p>
 
         <section className="mcc-hub" aria-label="خريطة المنصات">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mcc-lines" aria-hidden="true">
                 {nodes.map((n) => <line key={n.name} x1="50" y1="50" x2={n.x} y2={n.y} className={`mcc-l-${n.state}`} />)}
             </svg>
-            <div className="mcc-core"><b>مرصد</b><span>المركز</span></div>
+            <div className="mcc-core"><b>مرصد الاقتصادية</b><span>المركز</span></div>
             {nodes.map((n) => <div key={n.name} role="button" onClick={() => openEnt(n.id)} className={`mcc-node mcc-n-${n.state}`} style={{ left: `${n.x}%`, top: `${n.y}%` }}><small className="mcc-sec">{n.sector}</small><b>{n.name}</b><span>{n.sub || stLabel[n.state]}</span></div>)}
         </section>
         <div className="mcc-sides">

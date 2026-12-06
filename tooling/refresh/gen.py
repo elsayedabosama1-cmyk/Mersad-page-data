@@ -22,9 +22,9 @@ for pg in L('pages.json')['pages']:
     ser=lambda m:[x['value'] for x in ins.get(m,[])][-28:]
     cl=[c for c in cm if not c.get('by_page') and int(c.get('replies') or 0)==0]
     cl.sort(key=lambda c:c.get('created_cairo') or '',reverse=True)
-    prof={'id':pg['id'],'url':'https://www.facebook.com/'+pg['id'],'top':[{'m':(p.get('message') or '')[:90],'r':p['reactions'],'c':p['comments'],'s':p['shares'],'u':p.get('permalink'),'t':p['created_cairo']} for p in tops],'types':dict(types),'views_series':ser('page_media_view'),'follows_series':ser('page_daily_follows'),'follow_up':len(cl),'follow_top':[{'m':(c.get('message') or '')[:110],'l':int(c.get('likes') or 0),'t':c['created_cairo']} for c in cl[:3]],'activity':[{'t':p['created_cairo'],'m':(p.get('message') or '')[:70],'u':p.get('permalink')} for p in ps[:6]]}
-    triage_all.append({'k':k,'name':pg['name'],'c':[{'m':(c.get('message') or '')[:120],'l':int(c.get('likes') or 0),'t':c['created_cairo']} for c in cl[:30]]})
-    out.append({'profile':prof,'key':k,'name':pg['name'],'followers':pg['followers'],'eng28':s('page_post_engagements'),'views28':s('page_media_view'),'visits28':s('page_views_total'),'follows28':s('page_daily_follows'),'posts14':len(ps),'react14':sum(p['reactions'] for p in ps),'comm14':sum(p['comments'] for p in ps),'share14':sum(p['shares'] for p in ps),'comments_stored':len(cm),'best_hour':bh[0][0] if bh else None,'best_hour_posts':bh[0][1] if bh else 0})
+    prof={'id':pg['id'],'url':('https://www.facebook.com/mirsad.news' if k=='mirsad' else 'https://www.facebook.com/'+pg['id']),'top':[{'m':(p.get('message') or '')[:90],'r':p['reactions'],'c':p['comments'],'s':p['shares'],'u':p.get('permalink'),'t':p['created_cairo']} for p in tops],'types':dict(types),'views_series':ser('page_media_view'),'follows_series':ser('page_daily_follows'),'follow_up':len(cl),'follow_top':[{'m':(c.get('message') or '')[:110],'l':int(c.get('likes') or 0),'t':c['created_cairo']} for c in cl[:3]],'activity':[{'t':p['created_cairo'],'m':(p.get('message') or '')[:70],'u':p.get('permalink')} for p in ps[:6]]}
+    triage_all.append({'k':k,'name':('مرصد الاقتصادية' if k=='mirsad' else pg['name']),'c':[{'m':(c.get('message') or '')[:120],'l':int(c.get('likes') or 0),'t':c['created_cairo']} for c in cl[:30]]})
+    out.append({'profile':prof,'key':k,'name':('مرصد الاقتصادية' if k=='mirsad' else pg['name']),'followers':pg['followers'],'eng28':s('page_post_engagements'),'views28':s('page_media_view'),'visits28':s('page_views_total'),'follows28':s('page_daily_follows'),'posts14':len(ps),'react14':sum(p['reactions'] for p in ps),'comm14':sum(p['comments'] for p in ps),'share14':sum(p['shares'] for p in ps),'comments_stored':len(cm),'best_hour':bh[0][0] if bh else None,'best_hour_posts':bh[0][1] if bh else 0})
 new={'generated_cairo':meta['generated_cairo'],'pages':out}
 
 TZ=datetime.timezone(datetime.timedelta(hours=2))
@@ -87,7 +87,7 @@ except Exception as ex:
     if old.get('media'): new['media']=old['media']
 import xml.etree.ElementTree as ET, re as _re
 YT_ID='UC_AaGEyOmpe8bmDF1iQDRkg'
-yt={'channel':'مرصد الاقتصادية','url':'https://www.youtube.com/@elsayedmohamed2110','platform':'https://files.instinct.com/ej2go3wjx6fy','videos':[],'ok':False}
+yt={'channel':'مرصد الاقتصادية','url':'https://www.youtube.com/@mirsad.economy','platform':'https://files.instinct.com/ej2go3wjx6fy','videos':[],'ok':False}
 try:
     rq=urllib.request.Request('https://www.youtube.com/feeds/videos.xml?channel_id='+YT_ID,headers={'User-Agent':'Mozilla/5.0'})
     root=ET.fromstring(urllib.request.urlopen(rq,timeout=20).read())
