@@ -75,6 +75,13 @@ newslist=[{'t':(x.get('t') or '')[:110],'c':x.get('cat') or '','a':x.get('at') o
 cats=collections.Counter(x.get('cat') or '' for x in items)
 urgent24=sum(1 for x in items if x.get('cat')=='عاجل' and now-(x.get('at') or 0)<864e5)
 new['pub']={'site':site,'channels':channels,'drafts':drafts,'log':log[:40],'news':newslist,'cats':dict(cats),'urgent24':urgent24,'triage':triage_all,'posts':postrows}
+try:
+    import price_watch as pw
+    new['prices']=pw.build(items, now)
+    print('prices flagged',len(new['prices']['flagged']),'staples',len(new['prices']['staples']))
+except Exception as e:
+    print('price watch failed',e)
+    if old.get('prices'): new['prices']=old['prices']
 json.dump(new,open(P+'/pages.json','w'),ensure_ascii=False,indent=1)
 print('WROTE',new['generated_cairo'],'ch' if old.get('generated_cairo')!=new['generated_cairo'] else 'same')
 # ---- YouTube channel feed (public RSS, no key) ----
